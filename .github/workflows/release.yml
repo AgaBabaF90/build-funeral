@@ -36,5 +36,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/*.vsix dist/*.tgz \
-            --title "Build Funeral $GITHUB_REF_NAME" --notes-file notes.md
+          TITLE="Build Funeral $GITHUB_REF_NAME"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            # Re-pushed tag: refresh the existing release instead of failing.
+            gh release upload "$GITHUB_REF_NAME" dist/*.vsix dist/*.tgz --clobber
+            gh release edit "$GITHUB_REF_NAME" --title "$TITLE" --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" dist/*.vsix dist/*.tgz --title "$TITLE" --notes-file notes.md
+          fi
