@@ -819,10 +819,10 @@ function cardLines(scene, theme, maxWidth) {
   const name = plain(scene.taskName);
   const rows = scene.kind === "funeral" ? [`${theme.captions.funeralTitle}  ${name}`, failureLine(scene.failures), plain(scene.lastWords)] : [theme.captions.resurrectionLine, `${name} passed`];
   const inner = Math.min(Math.max(...rows.map((r) => r.length)) + 4, Math.max(20, maxWidth - 6));
-  const fit = (r) => (r.length > inner - 4 ? r.slice(0, inner - 5) + "\u2026" : r).padEnd(inner - 4);
+  const fit2 = (r) => (r.length > inner - 4 ? r.slice(0, inner - 5) + "\u2026" : r).padEnd(inner - 4);
   return [
     `  \u256D${"\u2500".repeat(inner)}\u256E`,
-    ...rows.map((r, i) => `  \u2502  ${i === 0 ? `${ESC}1m${fit(r)}${ESC}22m` : fit(r)}  \u2502`),
+    ...rows.map((r, i) => `  \u2502  ${i === 0 ? `${ESC}1m${fit2(r)}${ESC}22m` : fit2(r)}  \u2502`),
     `  \u2570${"\u2500".repeat(inner)}\u256F`
   ];
 }
@@ -875,18 +875,21 @@ ${ESC}?25l`);
     } else {
       const start = Date.now();
       paint(0, true);
-      await new Promise((resolve) => {
+      await new Promise((resolve2) => {
         const iv = setInterval(() => {
           const t = Date.now() - start;
           paint(Math.min(t, tl.durationMs), false);
           if (t >= tl.durationMs) {
             clearInterval(iv);
-            resolve();
+            resolve2();
           }
         }, 1e3 / FPS);
       });
     }
-    out.write(cardLines(scene, theme, cols).join("\n") + "\n\n");
+    out.write(cardLines(scene, theme, cols).join("\n") + "\n");
+    if (scene.kind === "funeral" && !scene.preview) out.write(`  ${ESC}2mshare it: funeral gif --name "${plain(scene.taskName).replace(/"/g, "")}"${ESC}0m
+`);
+    out.write("\n");
   } finally {
     restore();
     process.removeListener("SIGINT", onSig);
@@ -952,13 +955,13 @@ function parseAgentPayload(agent, raw) {
   return { command, exitCode: successEvent ? 0 : void 0, cwd };
 }
 function readStdin() {
-  return new Promise((resolve) => {
-    if (process.stdin.isTTY) return resolve("");
+  return new Promise((resolve2) => {
+    if (process.stdin.isTTY) return resolve2("");
     let data = "";
     process.stdin.setEncoding("utf8");
     process.stdin.on("data", (c) => data += c);
-    process.stdin.on("end", () => resolve(data));
-    process.stdin.on("error", () => resolve(data));
+    process.stdin.on("end", () => resolve2(data));
+    process.stdin.on("error", () => resolve2(data));
   });
 }
 var AGENTS = ["claude", "codex", "gemini", "cursor", "copilot", "windsurf"];
@@ -1125,9 +1128,275 @@ function showWindow(scene, theme, o) {
   return file;
 }
 
+// src/core/font.ts
+var G = {
+  A: "01110 10001 10001 11111 10001 10001 10001",
+  B: "11110 10001 10001 11110 10001 10001 11110",
+  C: "01110 10001 10000 10000 10000 10001 01110",
+  D: "11110 10001 10001 10001 10001 10001 11110",
+  E: "11111 10000 10000 11110 10000 10000 11111",
+  F: "11111 10000 10000 11110 10000 10000 10000",
+  G: "01110 10001 10000 10111 10001 10001 01111",
+  H: "10001 10001 10001 11111 10001 10001 10001",
+  I: "01110 00100 00100 00100 00100 00100 01110",
+  J: "00111 00010 00010 00010 00010 10010 01100",
+  K: "10001 10010 10100 11000 10100 10010 10001",
+  L: "10000 10000 10000 10000 10000 10000 11111",
+  M: "10001 11011 10101 10101 10001 10001 10001",
+  N: "10001 11001 10101 10011 10001 10001 10001",
+  O: "01110 10001 10001 10001 10001 10001 01110",
+  P: "11110 10001 10001 11110 10000 10000 10000",
+  Q: "01110 10001 10001 10001 10101 10010 01101",
+  R: "11110 10001 10001 11110 10100 10010 10001",
+  S: "01111 10000 10000 01110 00001 00001 11110",
+  T: "11111 00100 00100 00100 00100 00100 00100",
+  U: "10001 10001 10001 10001 10001 10001 01110",
+  V: "10001 10001 10001 10001 10001 01010 00100",
+  W: "10001 10001 10001 10101 10101 10101 01010",
+  X: "10001 10001 01010 00100 01010 10001 10001",
+  Y: "10001 10001 01010 00100 00100 00100 00100",
+  Z: "11111 00001 00010 00100 01000 10000 11111",
+  "0": "01110 10001 10011 10101 11001 10001 01110",
+  "1": "00100 01100 00100 00100 00100 00100 01110",
+  "2": "01110 10001 00001 00010 00100 01000 11111",
+  "3": "11110 00001 00001 01110 00001 00001 11110",
+  "4": "00010 00110 01010 10010 11111 00010 00010",
+  "5": "11111 10000 11110 00001 00001 10001 01110",
+  "6": "00110 01000 10000 11110 10001 10001 01110",
+  "7": "11111 00001 00010 00100 01000 01000 01000",
+  "8": "01110 10001 10001 01110 10001 10001 01110",
+  "9": "01110 10001 10001 01111 00001 00010 01100",
+  " ": "00000 00000 00000 00000 00000 00000 00000",
+  "-": "00000 00000 00000 11111 00000 00000 00000",
+  ".": "00000 00000 00000 00000 00000 01100 01100",
+  ",": "00000 00000 00000 00000 01100 00100 01000",
+  "'": "00100 00100 01000 00000 00000 00000 00000",
+  '"': "01010 01010 00000 00000 00000 00000 00000",
+  ":": "00000 01100 01100 00000 01100 01100 00000",
+  "!": "00100 00100 00100 00100 00100 00000 00100",
+  "?": "01110 10001 00001 00010 00100 00000 00100",
+  "/": "00001 00010 00010 00100 01000 01000 10000",
+  "_": "00000 00000 00000 00000 00000 00000 11111",
+  "(": "00010 00100 01000 01000 01000 00100 00010",
+  ")": "01000 00100 00010 00010 00010 00100 01000",
+  "=": "00000 00000 11111 00000 11111 00000 00000",
+  "+": "00000 00100 00100 11111 00100 00100 00000",
+  "*": "00000 10101 01110 11111 01110 10101 00000",
+  "@": "01110 10001 10111 10101 10111 10000 01110",
+  "#": "01010 11111 01010 01010 01010 11111 01010",
+  "&": "01100 10010 10100 01000 10101 10010 01101",
+  ">": "01000 00100 00010 00001 00010 00100 01000",
+  "<": "00010 00100 01000 10000 01000 00100 00010"
+};
+var GLYPH_W = 5;
+var GLYPH_H = 7;
+function glyph(ch) {
+  const c = ch.toUpperCase().replace(/[’‘`]/g, "'").replace(/[“”]/g, '"').replace(/[—–]/g, "-");
+  return (G[c] ?? G["?"]).split(" ");
+}
+function textWidth(text) {
+  return text.length === 0 ? 0 : text.length * (GLYPH_W + 1) - 1;
+}
+
+// src/core/gif.ts
+var ByteWriter = class {
+  chunks = [];
+  byte(b) {
+    this.chunks.push(b & 255);
+  }
+  word(w) {
+    this.byte(w);
+    this.byte(w >> 8);
+  }
+  bytes(bs) {
+    for (let i = 0; i < bs.length; i++) this.chunks.push(bs[i]);
+  }
+  str(s) {
+    for (let i = 0; i < s.length; i++) this.byte(s.charCodeAt(i));
+  }
+  result() {
+    return Uint8Array.from(this.chunks);
+  }
+};
+function lzwEncode(indices, minCodeSize) {
+  const out = [];
+  const clear = 1 << minCodeSize;
+  const eoi = clear + 1;
+  let codeSize = minCodeSize + 1;
+  let maxCode = (1 << codeSize) - 1;
+  let next = eoi + 1;
+  let clearFlag = false;
+  let acc = 0;
+  let bits = 0;
+  const dict = /* @__PURE__ */ new Map();
+  const emit = (code) => {
+    acc |= code << bits;
+    bits += codeSize;
+    while (bits >= 8) {
+      out.push(acc & 255);
+      acc >>>= 8;
+      bits -= 8;
+    }
+    if (next > maxCode || clearFlag) {
+      if (clearFlag) {
+        codeSize = minCodeSize + 1;
+        maxCode = (1 << codeSize) - 1;
+        clearFlag = false;
+      } else {
+        codeSize++;
+        maxCode = codeSize === 12 ? 4096 : (1 << codeSize) - 1;
+      }
+    }
+  };
+  emit(clear);
+  let prefix = indices[0];
+  for (let i = 1; i < indices.length; i++) {
+    const k = indices[i];
+    const key = prefix * 4096 + k;
+    const found = dict.get(key);
+    if (found !== void 0) {
+      prefix = found;
+      continue;
+    }
+    emit(prefix);
+    prefix = k;
+    if (next < 4096) {
+      dict.set(key, next++);
+    } else {
+      dict.clear();
+      next = eoi + 1;
+      clearFlag = true;
+      emit(clear);
+    }
+  }
+  emit(prefix);
+  emit(eoi);
+  if (bits > 0) out.push(acc & 255);
+  return Uint8Array.from(out);
+}
+function encodeGif(width, height, palette, frames) {
+  let sizeBits = 1;
+  while (1 << sizeBits + 1 < palette.length) sizeBits++;
+  const tableSize = 1 << sizeBits + 1;
+  const minCodeSize = Math.max(2, sizeBits + 1);
+  const w = new ByteWriter();
+  w.str("GIF89a");
+  w.word(width);
+  w.word(height);
+  w.byte(128 | 7 << 4 | sizeBits);
+  w.byte(0);
+  w.byte(0);
+  for (let i = 0; i < tableSize; i++) w.bytes(palette[i] ?? [0, 0, 0]);
+  w.bytes([33, 255, 11]);
+  w.str("NETSCAPE2.0");
+  w.bytes([3, 1, 0, 0, 0]);
+  for (const f of frames) {
+    w.bytes([33, 249, 4, 4]);
+    w.word(Math.max(2, Math.round(f.delayMs / 10)));
+    w.bytes([0, 0]);
+    w.byte(44);
+    w.word(0);
+    w.word(0);
+    w.word(width);
+    w.word(height);
+    w.byte(0);
+    w.byte(minCodeSize);
+    const data = lzwEncode(f.indices, minCodeSize);
+    for (let i = 0; i < data.length; i += 255) {
+      const n = Math.min(255, data.length - i);
+      w.byte(n);
+      w.bytes(data.subarray(i, i + n));
+    }
+    w.byte(0);
+  }
+  w.byte(59);
+  return w.result();
+}
+
+// src/core/sharegif.ts
+var SCALE = 6;
+var PAD = 8;
+var TEXT_H = 124;
+var STEP_MS = 80;
+var EXTRA = { __bg: "#07060f", __card: "#13111f", __ink: "#f5f1e6", __gold: "#e8c547", __muted: "#9a98b8" };
+function renderShareGif(theme, scenes, holdMs = 2200) {
+  const colors = { ...theme.palette, ...EXTRA };
+  const keys = Object.keys(colors);
+  const index = new Map(keys.map((k, i) => [k, i]));
+  const palette = keys.map((k) => hexToRgb(colors[k]));
+  const W = STAGE_W * SCALE;
+  const H = STAGE_H * SCALE + TEXT_H;
+  const frames = [];
+  for (const scene of scenes) {
+    const tl = timeline(scene.kind, theme);
+    for (let t = 0; t <= tl.durationMs; t += STEP_MS) {
+      const buf = new Uint8Array(W * H).fill(index.get("__bg"));
+      const f = composeFrame(theme, scene.kind, t);
+      for (let y = 0; y < STAGE_H * SCALE; y++) {
+        const row = Math.floor(y / SCALE) * STAGE_W;
+        for (let x = 0; x < W; x++) buf[y * W + x] = index.get(f.pixels[row + Math.floor(x / SCALE)]);
+      }
+      const caption = tl.captions.find((c) => t >= c.from && t < c.to)?.text;
+      if (t >= tl.cardAt) drawCard(buf, W, STAGE_H * SCALE, scene, theme, index);
+      else if (caption) drawLines(buf, W, STAGE_H * SCALE + 46, [[caption.replace(/[[\]]/g, "").trim(), 2, "__muted"]], index);
+      const last = t + STEP_MS > tl.durationMs;
+      frames.push({ indices: buf, delayMs: last ? holdMs : STEP_MS });
+    }
+  }
+  return encodeGif(W, H, palette, frames);
+}
+function fit(text, scale, maxW) {
+  const maxChars = Math.floor((maxW + scale) / ((GLYPH_W + 1) * scale));
+  return text.length > maxChars ? text.slice(0, Math.max(1, maxChars - 1)) + "." : text;
+}
+function bigScale(text, maxW) {
+  return textWidth(text) * 3 <= maxW ? 3 : 2;
+}
+function drawCard(buf, W, top, scene, theme, index) {
+  const card = index.get("__card");
+  for (let y = top + 8; y < top + TEXT_H - 6; y++) for (let x = PAD; x < W - PAD; x++) buf[y * W + x] = card;
+  const name = scene.taskName.toUpperCase();
+  const maxW = W - PAD * 3;
+  const nameScale = bigScale(name, maxW);
+  const lines = scene.kind === "funeral" ? [
+    [theme.captions.funeralTitle, 2, "__gold"],
+    [fit(name, nameScale, maxW), nameScale, "__ink"],
+    [fit(failureLine(scene.failures), 2, maxW), 2, "__ink"],
+    [fit(scene.lastWords, 2, maxW), 2, "__muted"]
+  ] : [
+    [fit(theme.captions.resurrectionLine, bigScale(theme.captions.resurrectionLine, maxW), maxW), bigScale(theme.captions.resurrectionLine, maxW), "__gold"],
+    [fit(`${scene.taskName} passed`, 2, maxW), 2, "__ink"]
+  ];
+  drawLines(buf, W, top + 18, lines, index);
+}
+function drawLines(buf, W, top, lines, index) {
+  let y = top;
+  for (const [text, s, color] of lines) {
+    const c = index.get(color);
+    let x = Math.floor((W - textWidth(text) * s) / 2);
+    for (const ch of text) {
+      const g = glyph(ch);
+      for (let gy = 0; gy < GLYPH_H; gy++) {
+        for (let gx = 0; gx < GLYPH_W; gx++) {
+          if (g[gy][gx] !== "1") continue;
+          for (let dy = 0; dy < s; dy++) for (let dx = 0; dx < s; dx++) {
+            const px = x + gx * s + dx;
+            const py = y + gy * s + dy;
+            if (px >= 0 && px < W && py >= 0) buf[py * W + px] = c;
+          }
+        }
+      }
+      x += (GLYPH_W + 1) * s;
+    }
+    y += GLYPH_H * s + 7;
+  }
+}
+
 // src/cli/app.ts
 var import_node_fs5 = require("node:fs");
 var import_node_path6 = require("node:path");
+var import_node_fs6 = require("node:fs");
+var import_node_path7 = require("node:path");
 var VERSION = true ? "0.1.0" : "dev";
 var HELP = `Build Funeral ${VERSION}: a tiny funeral when your build fails ${"3"} times in a row.
 
@@ -1137,6 +1406,8 @@ var HELP = `Build Funeral ${VERSION}: a tiny funeral when your build fails ${"3"
   funeral init <zsh|bash|fish> print a shell hook that watches build commands automatically
   funeral setup                show how to install the hook for your shell
   funeral preview [funeral|resurrection] [--window]
+  funeral gif [funeral|resurrection] [--name "npm test"] [-o out.gif]
+                               export a shareable GIF (both scenes by default)
   funeral watch <prefix>       watch commands starting with <prefix> (hook mode)
   funeral unwatch <prefix>
   funeral list                 watched prefixes and open streaks
@@ -1192,15 +1463,15 @@ function runWrapped(argv) {
   const ignore = () => {
   };
   process.on("SIGINT", ignore);
-  return new Promise((resolve) => {
+  return new Promise((resolve2) => {
     child.on("error", (err) => {
       process.stderr.write(`funeral: ${err.message}
 `);
-      resolve({ code: 127, signal: null });
+      resolve2({ code: 127, signal: null });
     });
     child.on("exit", (code, signal) => {
       process.removeListener("SIGINT", ignore);
-      resolve({ code, signal });
+      resolve2({ code, signal });
     });
   });
 }
@@ -1257,13 +1528,29 @@ Watched prefixes: funeral list. Try it now: funeral preview`);
       await present(c.preview(kind), cfg, rest.includes("--window") ? "window" : "terminal");
       return 0;
     }
+    case "gif": {
+      const flag = (f) => {
+        const i = rest.indexOf(f);
+        return i >= 0 ? rest[i + 1] : void 0;
+      };
+      const name = flag("--name") ?? "npm run build";
+      const out = (0, import_node_path6.resolve)(flag("-o") ?? flag("--out") ?? "build-funeral.gif");
+      const theme = getTheme(cfg.theme);
+      const c = new FuneralController(new StreakTracker(cfg.threshold), { show: () => {
+      } }, () => true, { theme, lastWords: () => cfg.lastWords });
+      const pick = (k) => ({ ...c.preview(k), taskName: name, preview: false });
+      const kinds = rest.includes("funeral") ? ["funeral"] : rest.includes("resurrection") ? ["resurrection"] : ["funeral", "resurrection"];
+      (0, import_node_fs5.writeFileSync)(out, renderShareGif(theme, kinds.map(pick)));
+      console.log(`Saved ${out}`);
+      return 0;
+    }
     case "agent": {
       const agent = rest[0] ?? "claude";
       try {
         const raw = await readStdin();
         if (rest.includes("--log") || process.env.BUILD_FUNERAL_LOG === "1") {
-          (0, import_node_fs5.mkdirSync)(paths().cacheDir, { recursive: true });
-          (0, import_node_fs5.appendFileSync)((0, import_node_path6.join)(paths().cacheDir, `agent-${agent}.log`), raw.trim() + "\n");
+          (0, import_node_fs6.mkdirSync)(paths().cacheDir, { recursive: true });
+          (0, import_node_fs6.appendFileSync)((0, import_node_path7.join)(paths().cacheDir, `agent-${agent}.log`), raw.trim() + "\n");
         }
         const ev = parseAgentPayload(agent, raw);
         const match = ev ? matchWatched(ev.command, cfg.watch) : void 0;

@@ -3,8 +3,31 @@
   "version": "0.1.0",
   "description": "A tiny pixel-art funeral in your terminal when a build fails three times in a row. Works with any editor and any shell.",
   "license": "MIT",
-  "bin": { "funeral": "dist/funeral.js" },
-  "files": ["dist", "README.md", "LICENSE"],
-  "engines": { "node": ">=18" },
-  "keywords": ["build", "cli", "terminal", "fun", "pixel-art", "zsh", "bash", "fish"]
+  "bin": {
+    "funeral": "dist/funeral.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "build",
+    "cli",
+    "terminal",
+    "fun",
+    "pixel-art",
+    "zsh",
+    "bash",
+    "fish"
+  ],
+  "homepage": "https://github.com/AgaBabaF90/build-funeral#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AgaBabaF90/build-funeral.git",
+    "directory": "cli"
+  }
 }

@@ -7,3 +7,5 @@ cli/LICENSE
 *.tgz
 dist/
 .vscode-test/
+LAUNCH.md
+docs/frames/

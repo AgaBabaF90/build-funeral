@@ -8,6 +8,9 @@ import { renderScene } from './render.ts';
 import { playCue } from './audio.ts';
 import { AGENTS, installAgent, parseAgentPayload, readStdin } from './agent.ts';
 import { showWindow } from './window.ts';
+import { renderShareGif } from '../core/sharegif.ts';
+import { writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import {
@@ -25,6 +28,8 @@ const HELP = `Build Funeral ${VERSION}: a tiny funeral when your build fails ${'
   funeral init <zsh|bash|fish> print a shell hook that watches build commands automatically
   funeral setup                show how to install the hook for your shell
   funeral preview [funeral|resurrection] [--window]
+  funeral gif [funeral|resurrection] [--name "npm test"] [-o out.gif]
+                               export a shareable GIF (both scenes by default)
   funeral watch <prefix>       watch commands starting with <prefix> (hook mode)
   funeral unwatch <prefix>
   funeral list                 watched prefixes and open streaks
@@ -145,6 +150,18 @@ export async function main(args: string[]): Promise<number> {
       const kind: SceneKind = rest.includes('resurrection') || rest.includes('res') ? 'resurrection' : 'funeral';
       const c = new FuneralController(new StreakTracker(cfg.threshold), { show: () => {} }, () => true, { theme: getTheme(cfg.theme), lastWords: () => cfg.lastWords });
       await present(c.preview(kind), cfg, rest.includes('--window') ? 'window' : 'terminal');
+      return 0;
+    }
+    case 'gif': {
+      const flag = (f: string) => { const i = rest.indexOf(f); return i >= 0 ? rest[i + 1] : undefined; };
+      const name = flag('--name') ?? 'npm run build';
+      const out = resolve(flag('-o') ?? flag('--out') ?? 'build-funeral.gif');
+      const theme = getTheme(cfg.theme);
+      const c = new FuneralController(new StreakTracker(cfg.threshold), { show: () => {} }, () => true, { theme, lastWords: () => cfg.lastWords });
+      const pick = (k: SceneKind) => ({ ...c.preview(k), taskName: name, preview: false });
+      const kinds: SceneKind[] = rest.includes('funeral') ? ['funeral'] : rest.includes('resurrection') ? ['resurrection'] : ['funeral', 'resurrection'];
+      writeFileSync(out, renderShareGif(theme, kinds.map(pick)));
+      console.log(`Saved ${out}`);
       return 0;
     }
     case 'agent': {

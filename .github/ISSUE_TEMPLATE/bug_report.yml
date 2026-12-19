@@ -1,0 +1,32 @@
+name: Bug report
+description: The funeral didn't happen, happened twice, or looked wrong
+labels: [bug]
+body:
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options: [Claude Code plugin, VS Code / Cursor extension, Terminal (shell hook), Terminal (funeral -- wrapper), Other AI agent]
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      placeholder: "Ran `npm test` 3 times, it failed each time, no funeral."
+    validations: { required: true }
+  - type: input
+    id: command
+    attributes:
+      label: The exact command that ran
+      placeholder: cd app && npm run build 2>&1 | tail -20
+  - type: input
+    id: env
+    attributes:
+      label: OS, editor/agent version, shell, Node version
+      placeholder: macOS 15, Claude Code 2.x, zsh, Node 22
+  - type: textarea
+    id: log
+    attributes:
+      label: Agent payload (optional)
+      description: For agent issues, run with `BUILD_FUNERAL_LOG=1` and paste one line from `agent-<name>.log` (remove anything private).
+      render: json

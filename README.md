@@ -1,154 +1,183 @@
+<div align="center">
+
 # ⚰️ Build Funeral
 
-When the same build fails **three times in a row**, a pixel-art priest walks in, the bell tolls, the coffin goes into the grave:
+**When your build fails three times in a row, it gets a funeral.<br>When it finally passes, it comes back from the dead.**
 
-    RIP npm run build
-    3 consecutive failures
-    Last words — exit code 1
+[![CI](https://github.com/AgaBabaF90/build-funeral/actions/workflows/ci.yml/badge.svg)](https://github.com/AgaBabaF90/build-funeral/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/AgaBabaF90/build-funeral?color=e8c547)](https://github.com/AgaBabaF90/build-funeral/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Works offline](https://img.shields.io/badge/network-none-2f6b3a)
 
-![Funeral](docs/frames/funeral-4200.png)
+**Claude Code** · **VS Code** · **Cursor** · **Windsurf** · **any terminal** · **AI coding agents**
 
-When it finally passes, the coffin bursts open and the priest says: **“Oh shit, it’s alive.”**
+<img src="docs/demo.gif" alt="A pixel-art priest holds a funeral for npm run build, then the coffin bursts open: Oh shit, it's alive." width="576">
 
-![Resurrection](docs/frames/resurrection-1000.png)
+</div>
 
-It works wherever builds fail:
+When the same build or test fails three times in a row, a pixel-art priest walks in, the bell tolls, the coffin goes into the ground, and you get:
 
-| Where | How | Status |
-|---|---|---|
-| **Claude Code** | plugin: hooks on every Bash command Claude runs | ✅ verified hook format |
-| **VS Code, Cursor, Windsurf, VSCodium** | extension: tasks + integrated-terminal commands (including agent mode) | ✅ tested in VS Code 1.151 |
-| **Any terminal**: zsh, bash, fish (Neovim, Helix, Emacs, Zed, JetBrains, Warp…) | `funeral` CLI with a shell hook, or `funeral -- <cmd>` | ✅ |
-| **Codex, Gemini CLI, Cursor agent, Copilot CLI, Windsurf** | `funeral install <agent>` | 🧪 experimental |
+```
+RIP npm run build
+3 consecutive failures
+Last words — exit code 1
+```
 
-Everything runs offline. Funerals never read your code or your build output, only the command and its exit code.
+When it finally passes, the coffin bursts open and the priest says **"Oh shit, it's alive."**
 
----
+It's most useful when **an AI agent is doing the building**. If Claude Code, Cursor or Codex fails the same build three times, you'll know it's stuck, without reading a single log.
 
-## 1. Install
+## Try it in 5 seconds
 
-### Claude Code (easiest: two lines, no npm needed)
+No install needed, just Node 18+:
+
+```bash
+npx github:AgaBabaF90/build-funeral preview
+```
+
+```bash
+npx github:AgaBabaF90/build-funeral preview resurrection --window
+```
+
+## Install
+
+<table>
+<tr><td width="200"><b>🤖 Claude Code</b><br><sub>recommended</sub></td><td>
+
+Run these inside Claude Code:
 
 ```
 /plugin marketplace add AgaBabaF90/build-funeral
 /plugin install build-funeral@build-funeral
 ```
 
-Restart Claude Code, then type `/build-funeral:preview` to see the joke. From then on, when Claude fails the same build or test 3 times in a row, a little funeral window pops up, the bell rings, and Claude Code shows the epitaph. When Claude fixes it, you get the resurrection. *Requires Node 18+ on your PATH.*
+Then type `/build-funeral:preview` to see it. Whenever Claude fails the same build or test 3 times, a funeral window pops up and Claude Code shows the epitaph. *Needs Node 18+.*
 
-### VS Code / Cursor (`.vsix`)
+</td></tr>
+<tr><td><b>🧩 VS Code · Cursor · Windsurf</b></td><td>
 
-Download `build-funeral-0.1.0.vsix` from [Releases](https://github.com/AgaBabaF90/build-funeral/releases), then `Extensions` view → `…` menu → **Install from VSIX…**. Or from a terminal:
+Download **[build-funeral.vsix](https://github.com/AgaBabaF90/build-funeral/releases/latest/download/build-funeral.vsix)**, then open Extensions → `…` → **Install from VSIX…**
 
-```bash
-code --install-extension build-funeral-0.1.0.vsix
-```
+Run **Build Funeral: Choose Watched Tasks** to pick your build. Build and test commands in the integrated terminal (including the ones AI agents run there) are watched automatically.
 
-(`cursor --install-extension …` works the same way.)
-
-### Terminal, any editor
+</td></tr>
+<tr><td><b>⌨️ Any terminal</b><br><sub>Neovim, JetBrains, Zed, Emacs, Warp…</sub></td><td>
 
 ```bash
-npm install -g https://github.com/AgaBabaF90/build-funeral/releases/download/v0.1.0/build-funeral-0.1.0.tgz
+npm install -g github:AgaBabaF90/build-funeral
 ```
 
 ```bash
 funeral setup
 ```
 
-`funeral setup` prints the one line to add to your `~/.zshrc`, `~/.bashrc` or fish config, for example `eval "$(funeral init zsh)"`. Or skip the hook and wrap any command: `funeral -- npm run build`.
+`funeral setup` prints one line for your `~/.zshrc`, `~/.bashrc` or fish config. After that, failing builds get buried automatically. You can also wrap any single command: `funeral -- make`.
 
-### Other AI agents (experimental)
+</td></tr>
+<tr><td><b>🧪 Codex · Gemini CLI · Cursor agent · Copilot CLI · Windsurf</b><br><sub>experimental</sub></td><td>
 
 ```bash
-funeral install codex      # or: gemini, cursor, copilot, windsurf, claude
+funeral install codex
 ```
 
-This adds a hook to that agent's config file and keeps a `.bak-build-funeral` backup. These agents don't document an exit-code field in their hook payloads, so Build Funeral only counts failures it can see for certain and ignores anything ambiguous. To capture real payloads and help make it exact, use `BUILD_FUNERAL_LOG=1`; they land in the state folder as `agent-<name>.log`.
+Replace `codex` with `gemini`, `cursor`, `copilot` or `windsurf`. This adds a hook to that agent's config and keeps a backup. These agents don't document exit codes in their hooks yet, so Build Funeral counts only failures it can be sure about. [Help make them exact →](CONTRIBUTING.md#adding-an-agent-integration)
 
-## 2. Choose what to watch
+</td></tr>
+</table>
 
-- **VS Code:** run **Build Funeral: Choose Watched Tasks** and pick one or more tasks. The choice is saved per workspace. Build and test commands typed in the integrated terminal are watched automatically (setting `buildFuneral.terminalCommands`).
-- **Terminal and agents:** common build and test commands are watched out of the box (`npm run build`, `npm test`, `npx vitest`, `cargo test`, `pytest`, `make`, `go test`…). Use `funeral list` to see them, and `funeral watch "./scripts/ci.sh"` to add your own. Agent-style commands work too: `cd app && npm run build 2>&1 | tail -20` counts as `npm run build`.
+## Add it to your team's repo
 
-## 3. Demo: funeral to resurrection in 10 seconds
+**Claude Code.** Commit this to your project's `.claude/settings.json`:
 
-Open the `demo/` folder.
+```json
+{
+  "extraKnownMarketplaces": {
+    "build-funeral": { "source": { "source": "github", "repo": "AgaBabaF90/build-funeral" } }
+  },
+  "enabledPlugins": { "build-funeral@build-funeral": true }
+}
+```
 
-- **VS Code:** choose the watched task **Demo Build**. Run it three times (⇧⌘B or *Tasks: Run Build Task*) to get the funeral. Run **Demo: Fix the build**, then **Demo Build** once more: it's alive. **Always Fails** (exit 1) and **Always Passes** (exit 0) are there too.
-- **Terminal:** `funeral -- npm run build` three times, then `npm run fix`, then `funeral -- npm run build`. Use `npm run break` to start over.
-- **Just look:** use **Build Funeral: Preview Funeral** or **Preview Resurrection** in VS Code, or `funeral preview [resurrection] [--window]` in a terminal. Previews never touch real counters.
+Each teammate then runs this once in the repo, after trusting the folder:
 
-## 4. How it decides
+```bash
+claude plugin install build-funeral@build-funeral --scope project
+```
 
-- Each task, command or folder has its own streak. Two folders with a task named `build` don't share one.
-- A nonzero exit is a failure. Exactly one funeral plays when a streak reaches the threshold (default 3, minimum 1). Failures keep counting after that, but the funeral doesn't replay.
-- A success clears the streak. The resurrection plays only if that streak had a funeral. Another task succeeding has no effect.
-- Unknown exits have no effect: an undefined exit code, Ctrl-C (130) or SIGTERM (143), a signal kill, or a piped command that "succeeded" (`npm test | tail` exits 0 even when the tests failed).
-- VS Code keeps counters for the session. The CLI keeps them in its state file, because every command is a new process.
+**npm scripts.** Wrap your build in `package.json`, so every terminal and every editor gets the funeral:
 
-**Event sources:** VS Code `tasks.onDidEndTaskProcess` and `window.onDidEndTerminalShellExecution`. Claude Code `PostToolUse` and `PostToolUseFailure` on `Bash`. Shell `preexec`/`precmd` hooks (zsh, bash) and `fish_postexec`. The `funeral --` wrapper uses its child's exit status.
+```bash
+npm install -D github:AgaBabaF90/build-funeral
+```
 
-### Settings
+```json
+"scripts": { "build": "funeral -- vite build", "test": "funeral -- vitest run" }
+```
 
-| VS Code (`buildFuneral.*`) | CLI | Default |
+Exit codes pass through unchanged, so CI behaves exactly as before.
+
+## Share your funeral
+
+```bash
+funeral gif --name "npm test"
+```
+
+This saves `build-funeral.gif`, the full funeral and resurrection with your command on the tombstone card, ready for Slack, Discord or a PR comment.
+
+## How it decides
+
+- **Three failures in a row** (nonzero exit) of the same command or task in the same folder trigger **one** funeral. Failures 4, 5 and 6 don't replay it.
+- **A pass** clears the streak. **The resurrection plays only if there was a funeral.**
+- Another command passing doesn't save the dead one, and two folders with the same task are tracked separately.
+- **Unknown outcomes are ignored**: Ctrl-C, killed processes, missing exit codes, and piped commands like `npm test | tail`, which "pass" even when the tests failed.
+- It understands commands the way AI agents write them, so `cd app && CI=1 npm run build 2>&1 | tail -20` counts as `npm run build`.
+
+## Settings
+
+| | VS Code (`buildFuneral.*`) | Terminal |
 |---|---|---|
-| `threshold` | `funeral threshold 3` | 3 |
-| `mute` / **Toggle Mute** command | `funeral mute` / `unmute` | sound on |
-| `voice` (system TTS says the line) | `funeral voice on` | off |
-| `reducedMotion` (`auto` follows `workbench.reduceMotion` and the OS) | `funeral motion off` | auto |
-| `lastWords`: `exitCode` or `fictional` | `"lastWords"` in config.json | exitCode |
-| `watchTerminalCommands`, `terminalCommands` | `funeral watch` / `unwatch` | on, built-in list |
-| **Reset Counters** command | `funeral reset` | |
+| Failures before the funeral (min 1) | `threshold` | `funeral threshold 3` |
+| Sound | `mute`, or **Toggle Mute** | `funeral mute` / `unmute` |
+| Priest speaks with your system voice | `voice` | `funeral voice on` |
+| Reduced motion | `reducedMotion` (follows OS by default) | `funeral motion off` |
+| Real exit code or a fictional "last words" | `lastWords` | `config.json` |
+| Watched terminal commands | `terminalCommands` | `funeral watch` / `unwatch` / `list` |
+| Clear all streaks | **Reset Counters** | `funeral reset` |
 
-Captions always show (`[ bell tolls ]`, the epitaph, the priest's line), so the joke still lands with sound off. The CLI keeps its config in `~/.config/build-funeral/` and its state in `~/.local/state/build-funeral/` (`%APPDATA%` and `%LOCALAPPDATA%` on Windows). Set `BUILD_FUNERAL_HOME` to use a different folder.
+Captions are always on (`[ bell tolls ]`, the epitaph, the priest's line), so the joke still works with sound off. Run `funeral --help` for everything else.
 
-## 5. Develop and test
+## Privacy
 
-```bash
-npm install
-```
+- **No network, no telemetry, no accounts.** Everything, including the sounds, is generated on your machine.
+- Build Funeral sees only a command's text and its exit code. It never reads your source code or build output.
+- Task names are always shown as plain text. The webview uses a strict content security policy.
 
-```bash
-npm run build
-```
+## FAQ
 
-```bash
-npm test
-```
+<details><summary><b>Does the shell hook slow down my terminal?</b></summary>
 
-```bash
-npm run test:vscode
-```
+No. After a successful command, the hook checks for one small file and returns. Node starts only after a failure, or while a streak is open.
+</details>
 
-```bash
-npm run package
-```
+<details><summary><b>Windows?</b></summary>
 
-```bash
-npm run package:cli
-```
+The VS Code extension, the Claude Code plugin, `funeral -- <cmd>`, `npm` script wrapping and `funeral gif` work on Windows. The automatic shell hook is for zsh, bash and fish (macOS, Linux, WSL).
+</details>
 
-- `npm run build` bundles the extension, the webview, the CLI and the plugin.
-- `npm test` runs the unit and CLI tests: streak rules, agent parsing, shell hooks, and end-to-end wrapper and hook runs.
-- `npm run test:vscode` runs the real VS Code end-to-end test on the demo workspace.
-- `npm run package` produces `dist/build-funeral-0.1.0.vsix`, and `npm run package:cli` produces `dist/build-funeral-0.1.0.tgz`.
-- `npm run frames` exports key frames as PNG to `docs/frames/`.
+<details><summary><b>Can I change the threshold to 1, for maximum drama?</b></summary>
 
-```
-src/core/       streak rules, scene choreography, synthesized sounds, themes   (no editor APIs)
-src/cli/        terminal renderer, shell hooks, agent hooks, popup window
-src/vscode/     extension + webview panel
-src/webview/    the cutscene page (used by VS Code and by the popup window)
-plugins/        Claude Code plugin (marketplace manifest in .claude-plugin/)
-demo/           demo workspace
-```
+Yes: `funeral threshold 1`, or set `buildFuneral.threshold` to 1.
+</details>
 
-## 6. Adding characters, captions and sounds
+<details><summary><b>I want a grim reaper / a viking / a cat.</b></summary>
 
-- **Characters:** copy `src/core/themes/priest.ts` to a new file, redraw the same named sprites (rows of palette letters, `.` is transparent), change the palette, and register the theme in `themes`. The choreography in `src/core/scene.ts` places the sprites, so a grim reaper, a wizard or a cat only needs new art. Every renderer (VS Code, the popup window, the terminal) picks it up.
-- **Captions:** use `captions` in the theme: title, the resurrection line, sound captions, and the fictional last words.
-- **Sounds:** they are synthesized in `src/core/sound.ts`, with partials for the bell and a chirp for the pop. To use recorded audio instead, add files to `media/` and play them from `src/cli/audio.ts`. Document the license in `ASSETS.md`.
-- The priest theme is free (`free: true`). Themes are plain data, so paid packs can ship as extra theme files later. See `LAUNCH.md`.
+Themes are plain data files. Grab the [theme idea template](https://github.com/AgaBabaF90/build-funeral/issues/new?template=theme_idea.yml), or draw one yourself: see [Adding a theme](CONTRIBUTING.md#adding-a-theme).
+</details>
 
-MIT licensed. See `ASSETS.md` for art and sound provenance.
+## Contributing
+
+Bug reports, themes and agent integrations are welcome. Setup, architecture and testing are covered in **[CONTRIBUTING.md](CONTRIBUTING.md)**, and there's a demo workspace in [`demo/`](demo/README.md) that takes you from funeral to resurrection in 10 seconds.
+
+## License
+
+[MIT](LICENSE). All art and sounds are original: see [ASSETS.md](ASSETS.md).

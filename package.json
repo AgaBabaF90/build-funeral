@@ -6,7 +6,8 @@
   "publisher": "build-funeral",
   "license": "MIT",
   "engines": {
-    "vscode": "^1.93.0"
+    "vscode": "^1.93.0",
+    "node": ">=18"
   },
   "categories": [
     "Other"
@@ -118,7 +119,10 @@
     "test:vscode": "node scripts/run-vscode-test.mjs",
     "frames": "node scripts/render-frames.ts",
     "package": "npm run build && vsce package --no-dependencies -o dist/build-funeral-0.1.0.vsix",
-    "package:cli": "npm run build && cd cli && npm pack --pack-destination ../dist"
+    "package:cli": "npm run build && cd cli && npm pack --pack-destination ../dist",
+    "gif": "node scripts/render-gif.ts",
+    "pretest": "node scripts/build.mjs",
+    "check": "npm run typecheck && npm test"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
@@ -131,6 +135,13 @@
   "icon": "media/icon.png",
   "repository": {
     "type": "git",
-    "url": "https://github.com/AgaBabaF90/build-funeral"
+    "url": "https://github.com/AgaBabaF90/build-funeral.git"
+  },
+  "bin": {
+    "funeral": "plugins/build-funeral/bin/funeral.js"
+  },
+  "homepage": "https://github.com/AgaBabaF90/build-funeral#readme",
+  "bugs": {
+    "url": "https://github.com/AgaBabaF90/build-funeral/issues"
   }
 }

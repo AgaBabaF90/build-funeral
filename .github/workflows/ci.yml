@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install zsh (shell-hook tests)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq zsh
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Package the extension
+        run: npx vsce package --no-dependencies -o build-funeral.vsix
+      - name: Plugin binary is up to date
+        run: git diff --exit-code -- plugins/build-funeral/bin/funeral.js

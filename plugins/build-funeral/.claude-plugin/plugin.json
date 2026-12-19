@@ -1,7 +1,14 @@
 {
   "name": "build-funeral",
   "version": "0.1.0",
-  "description": "When Claude fails the same build or test 3 times in a row, a pixel-art priest holds a funeral in a little window. When Claude fixes it: “Oh shit, it’s alive.”",
+  "description": "When Claude fails the same build or test 3 times in a row, a pixel-art priest holds a funeral in a little window. When Claude fixes it: \u201cOh shit, it\u2019s alive.\u201d",
   "license": "MIT",
-  "keywords": ["fun", "build", "tests", "notifications"]
+  "keywords": [
+    "fun",
+    "build",
+    "tests",
+    "notifications"
+  ],
+  "homepage": "https://github.com/AgaBabaF90/build-funeral",
+  "repository": "https://github.com/AgaBabaF90/build-funeral"
 }

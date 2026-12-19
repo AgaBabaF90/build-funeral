@@ -131,7 +131,9 @@ export async function renderScene(scene: SceneRequest, o: RenderOptions): Promis
         }, 1000 / FPS);
       });
     }
-    out.write(cardLines(scene, theme, cols).join('\n') + '\n\n');
+    out.write(cardLines(scene, theme, cols).join('\n') + '\n');
+    if (scene.kind === 'funeral' && !scene.preview) out.write(`  ${ESC}2mshare it: funeral gif --name "${plain(scene.taskName).replace(/"/g, '')}"${ESC}0m\n`);
+    out.write('\n');
   } finally {
     restore();
     process.removeListener('SIGINT', onSig);

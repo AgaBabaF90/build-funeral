@@ -1,13 +1,17 @@
 {
   "name": "build-funeral",
-  "owner": { "name": "Build Funeral" },
-  "metadata": { "description": "A tiny pixel-art funeral when your AI agent fails the same build 3 times in a row." },
+  "owner": {
+    "name": "Build Funeral"
+  },
+  "metadata": {
+    "description": "A tiny pixel-art funeral when your AI agent fails the same build 3 times in a row."
+  },
   "plugins": [
     {
       "name": "build-funeral",
       "source": "./plugins/build-funeral",
       "description": "When Claude fails the same build or test 3 times in a row, a priest holds a funeral. When Claude fixes it, the coffin pops open.",
-      "version": "0.1.0"
+      "homepage": "https://github.com/AgaBabaF90/build-funeral"
     }
   ]
 }
