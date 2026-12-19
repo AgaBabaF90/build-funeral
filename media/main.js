@@ -336,9 +336,72 @@
       ]
     }
   };
-  var themes = { priest: priestTheme };
+  var registry = /* @__PURE__ */ new Map([[priestTheme.id, priestTheme]]);
   function getTheme(id) {
-    return id && themes[id] || priestTheme;
+    return id && registry.get(id) || priestTheme;
+  }
+
+  // src/core/themes/validate.ts
+  var SPRITES = [
+    "officiantWalkA",
+    "officiantWalkB",
+    "officiantStand",
+    "officiantTalk",
+    "coffinBody",
+    "coffinLid",
+    "riser",
+    "bell",
+    "bellSwing",
+    "tombstone",
+    "moon"
+  ];
+  var HEX = /^#[0-9a-fA-F]{6}$/;
+  var ID = /^[a-z0-9][a-z0-9-]{0,40}$/;
+  function fail(msg) {
+    throw new Error(`invalid theme: ${msg}`);
+  }
+  var shortText = (v, what, max = 80) => typeof v === "string" && v.length > 0 && v.length <= max && !/[\u0000-\u001f]/.test(v) ? v : fail(what);
+  function validateTheme(raw) {
+    const t = raw;
+    if (!t || typeof t !== "object") fail("not an object");
+    const id = typeof t.id === "string" && ID.test(t.id) ? t.id : fail("id");
+    const palette = t.palette && typeof t.palette === "object" ? t.palette : fail("palette");
+    const keys = Object.keys(palette);
+    if (keys.length === 0 || keys.length > 64) fail("palette size");
+    for (const k of keys) if (k.length !== 1 || k === "." || !HEX.test(palette[k])) fail(`palette entry ${k}`);
+    const sky = (v, what) => {
+      if (!Array.isArray(v) || v.length < 1 || v.length > 27 || v.some((k) => !keys.includes(k))) fail(what);
+      return v;
+    };
+    const spritesIn = t.sprites ?? fail("sprites");
+    const sprites = {};
+    for (const name of SPRITES) {
+      const s = spritesIn[name];
+      if (!Array.isArray(s) || s.length < 1 || s.length > 24) fail(`sprite ${name}`);
+      for (const row of s) {
+        if (typeof row !== "string" || row.length < 1 || row.length > 24) fail(`sprite ${name} row`);
+        for (const ch of row) if (ch !== "." && !keys.includes(ch)) fail(`sprite ${name} uses unknown color ${ch}`);
+      }
+      sprites[name] = [...s];
+    }
+    const c = t.captions ?? fail("captions");
+    const fictional = Array.isArray(c.fictionalLastWords) && c.fictionalLastWords.length <= 50 ? c.fictionalLastWords.map((w) => shortText(w, "fictional last words")) : fail("fictionalLastWords");
+    return {
+      id,
+      name: shortText(t.name, "name", 60),
+      free: t.free === true,
+      palette: { ...palette },
+      skyNight: sky(t.skyNight, "skyNight"),
+      skyDawn: sky(t.skyDawn, "skyDawn"),
+      sprites,
+      captions: {
+        funeralTitle: shortText(c.funeralTitle, "funeralTitle", 12),
+        resurrectionLine: shortText(c.resurrectionLine, "resurrectionLine", 40),
+        bellCaption: shortText(c.bellCaption, "bellCaption", 40),
+        popCaption: shortText(c.popCaption, "popCaption", 40),
+        fictionalLastWords: fictional
+      }
+    };
   }
 
   // src/webview/main.ts
@@ -432,7 +495,13 @@
   }
   function play(msg) {
     const id = ++runId;
-    const theme = getTheme(msg.theme);
+    let theme = getTheme(msg.theme);
+    if (msg.themeData) {
+      try {
+        theme = validateTheme(msg.themeData);
+      } catch {
+      }
+    }
     const rgb = new Map(Object.entries(theme.palette).map(([k, hex]) => [k, hexToRgb(hex)]));
     const tl = timeline(msg.scene.kind, theme);
     const reduced = msg.reducedMotion === "on" || msg.reducedMotion === "auto" && matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -1,6 +1,6 @@
 {
   "name": "build-funeral",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A tiny pixel-art funeral in your terminal when a build fails three times in a row. Works with any editor and any shell.",
   "license": "MIT",
   "bin": {

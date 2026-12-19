@@ -8,6 +8,8 @@ import { renderScene } from './render.ts';
 import { playCue } from './audio.ts';
 import { AGENTS, installAgent, parseAgentPayload, readStdin } from './agent.ts';
 import { showWindow } from './window.ts';
+import { installPack, loadInstalledPacks, removePack } from './pack.ts';
+import { listThemes } from '../core/themes/priest.ts';
 import { renderShareGif } from '../core/sharegif.ts';
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -30,6 +32,8 @@ const HELP = `Build Funeral ${VERSION}: a tiny funeral when your build fails ${'
   funeral preview [funeral|resurrection] [--window]
   funeral gif [funeral|resurrection] [--name "npm test"] [-o out.gif]
                                export a shareable GIF (both scenes by default)
+  funeral theme                list themes (official packs show up here once added)
+  funeral theme add <file.bfpack> | use <id> | remove <pack-id>
   funeral watch <prefix>       watch commands starting with <prefix> (hook mode)
   funeral unwatch <prefix>
   funeral list                 watched prefixes and open streaks
@@ -110,7 +114,10 @@ const SIGNALS: Record<string, number> = { SIGHUP: 1, SIGINT: 2, SIGQUIT: 3, SIGK
 
 export async function main(args: string[]): Promise<number> {
   const [cmd, ...rest] = args;
+  loadInstalledPacks();
   const cfg = loadConfig();
+  const themeFlag = rest.indexOf('--theme');
+  if (themeFlag >= 0 && rest[themeFlag + 1]) cfg.theme = rest[themeFlag + 1];
   const save = (patch: Partial<CliConfig>, msg: string) => { saveConfig({ ...cfg, ...patch }); console.log(msg); return 0; };
 
   switch (cmd) {
@@ -201,6 +208,34 @@ export async function main(args: string[]): Promise<number> {
       const cue = rest[0] === 'pop' ? 'pop' : rest[0] === 'voice' ? 'voice' : 'bell';
       await new Promise((r) => setTimeout(r, Math.max(0, Number(rest[1]) || 0)));
       playCue(cue, getTheme(cfg.theme), process.stderr);
+      return 0;
+    }
+    case 'theme':
+    case 'themes': {
+      const [sub, arg] = rest;
+      if (sub === 'add' || sub === 'install') {
+        if (!arg) { console.error('usage: funeral theme add <file.bfpack>'); return 2; }
+        try {
+          const pack = installPack(arg);
+          console.log(`Installed ${pack.name}: ${pack.themes.map((t) => t.id).join(', ')}\nUse one: funeral theme use ${pack.themes[0].id}`);
+          return 0;
+        } catch (e) {
+          console.error(`funeral: ${(e as Error).message}`);
+          return 1;
+        }
+      }
+      if (sub === 'use') {
+        const t = listThemes().find((x) => x.id === arg);
+        if (!t) { console.error(`No theme "${arg}". Installed: ${listThemes().map((x) => x.id).join(', ')}`); return 1; }
+        return save({ theme: t.id }, `Now using ${t.name}. Try: funeral preview`);
+      }
+      if (sub === 'remove') {
+        if (!arg || !removePack(arg)) { console.error(`No installed pack "${arg}".`); return 1; }
+        if (!listThemes().some((t) => t.id === cfg.theme)) saveConfig({ ...cfg, theme: 'priest' });
+        console.log(`Removed ${arg}.`);
+        return 0;
+      }
+      for (const t of listThemes()) console.log(`${t.id === getTheme(cfg.theme).id ? '●' : '○'} ${t.id.padEnd(18)} ${t.name}`);
       return 0;
     }
     case 'watch':

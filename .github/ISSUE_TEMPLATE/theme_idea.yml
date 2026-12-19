@@ -1,5 +1,5 @@
 name: Theme idea
-description: Pitch a new officiant (grim reaper, viking, cat…)
+description: Pitch the next official theme pack (viking, cat, clown, your mascot…)
 labels: [theme]
 body:
   - type: textarea
@@ -8,9 +8,3 @@ body:
       label: The bit
       description: Who shows up, what happens at the funeral, what they say on resurrection.
     validations: { required: true }
-  - type: checkboxes
-    id: draw
-    attributes:
-      label: Art
-      options:
-        - label: I'd like to draw the sprites myself (see CONTRIBUTING.md)

@@ -9,11 +9,14 @@ import { failureLine, type SceneRequest } from '../core/controller.ts';
 import { BELL, POP } from '../core/sound.ts';
 import { getTheme } from '../core/themes/priest.ts';
 import type { Theme } from '../core/themes/theme.ts';
+import { validateTheme } from '../core/themes/validate.ts';
 
 export interface PlayMessage {
   type: 'play';
   scene: SceneRequest;
   theme: string;
+  /** Full theme data for themes the page doesn't bundle (official packs). */
+  themeData?: unknown;
   mute: boolean;
   voice: boolean;
   reducedMotion: 'on' | 'off' | 'auto';
@@ -122,7 +125,10 @@ function speak(text: string) {
 
 function play(msg: PlayMessage) {
   const id = ++runId;
-  const theme = getTheme(msg.theme);
+  let theme = getTheme(msg.theme);
+  if (msg.themeData) {
+    try { theme = validateTheme(msg.themeData); } catch { /* fall back to the built-in */ }
+  }
   const rgb = new Map(Object.entries(theme.palette).map(([k, hex]) => [k, hexToRgb(hex)] as const));
   const tl: Timeline = timeline(msg.scene.kind, theme);
   const reduced = msg.reducedMotion === 'on'

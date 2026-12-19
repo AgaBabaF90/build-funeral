@@ -1,6 +1,6 @@
 {
   "name": "build-funeral",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "When Claude fails the same build or test 3 times in a row, a pixel-art priest holds a funeral in a little window. When Claude fixes it: \u201cOh shit, it\u2019s alive.\u201d",
   "license": "MIT",
   "keywords": [

@@ -44,7 +44,7 @@ export class FuneralPanel implements vscode.Disposable {
     const settings = this.settings();
     // Webviews may not start audio without a click in the panel, so the
     // webview stays silent and the extension host plays the sound natively.
-    const message = { type: 'play', scene, ...settings, mute: true, voice: false, nativeAudio: !settings.mute };
+    const message = { type: 'play', scene, ...settings, themeData: getTheme(settings.theme), mute: true, voice: false, nativeAudio: !settings.mute };
     const fresh = !this.panel;
     if (!this.panel) {
       const media = vscode.Uri.joinPath(this.extensionUri, 'media');

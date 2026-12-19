@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for wanting to help bury more builds. Bug reports, new themes and agent integrations are all welcome.
+Thanks for wanting to help bury more builds. Bug reports, theme ideas and agent integrations are all welcome.
 
 ## Setup
 
@@ -35,10 +35,10 @@ src/core/        pure logic, shared by every frontend (no editor APIs, no I/O)
   streaks.ts       the rules: count, bury once, resurrect once
   controller.ts    turns task outcomes into scenes
   scene.ts         the cutscene as a function of time → palette pixels
-  themes/          art, palette and captions (data only)
+  themes/          the built-in priest theme, the theme registry, and validation for packs
   sound.ts         synthesized bell and pop
   gif.ts, font.ts, sharegif.ts   shareable GIF export
-src/cli/         the `funeral` command: shell hooks, agent hooks, terminal renderer, popup window
+src/cli/         the `funeral` command: shell hooks, agent hooks, signed theme packs, terminal renderer, popup window
 src/vscode/      the VS Code extension and its webview panel
 src/webview/     the cutscene page (VS Code panel and popup window both use it)
 plugins/         the Claude Code plugin; bin/funeral.js is a build output, committed so installs need no npm
@@ -46,13 +46,9 @@ plugins/         the Claude Code plugin; bin/funeral.js is a build output, commi
 
 Every renderer calls `composeFrame(theme, kind, t)` and paints the palette keys it gets back. That's why the terminal, VS Code, the popup and the GIF all match.
 
-## Adding a theme
+## Themes
 
-1. Copy `src/core/themes/priest.ts` to `src/core/themes/<name>.ts`.
-2. Redraw the sprites. Each one is an array of strings, each character is a palette key, and `.` is transparent. Keep roughly the same sizes, because `scene.ts` places sprites by fixed coordinates.
-3. Change `palette`, the sky bands and `captions`.
-4. Register the theme in `themes`, add its id to the `buildFuneral.theme` enum in `package.json`, and run `npm run frames` to look at the result.
-5. Art must be your own work, or come with a license that allows redistribution. Add a row for it in [ASSETS.md](ASSETS.md).
+Themes are official only. The priest is built in, and other themes ship as signed packs from the maintainer, so this repo doesn't accept new theme art. Got an idea? Open a [theme idea](https://github.com/AgaBabaF90/build-funeral/issues/new?template=theme_idea.yml). Bug fixes to how themes are drawn or loaded (`src/core/scene.ts`, `src/core/themes/validate.ts`, `src/cli/pack.ts`) are welcome.
 
 ## Adding an agent integration
 

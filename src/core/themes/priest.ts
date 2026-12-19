@@ -160,8 +160,17 @@ export const priestTheme: Theme = {
   },
 };
 
-export const themes: Readonly<Record<string, Theme>> = { priest: priestTheme };
+/** Built-in themes plus any official packs loaded at startup. */
+const registry = new Map<string, Theme>([[priestTheme.id, priestTheme]]);
+
+export function registerTheme(theme: Theme): void {
+  registry.set(theme.id, theme);
+}
+
+export function listThemes(): Theme[] {
+  return [...registry.values()];
+}
 
 export function getTheme(id: string | undefined): Theme {
-  return (id && themes[id]) || priestTheme;
+  return (id && registry.get(id)) || priestTheme;
 }

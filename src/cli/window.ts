@@ -21,7 +21,7 @@ const scriptSafe = (s: string) => s.replace(/<\/(script)/gi, '<\\/$1').replace(/
 
 export function stageHtml(scene: SceneRequest, theme: Theme, reducedMotion: boolean): string {
   const data = JSON.stringify({
-    type: 'play', scene, theme: theme.id, mute: true, voice: false, reducedMotion: reducedMotion ? 'on' : 'auto',
+    type: 'play', scene, theme: theme.id, themeData: theme, mute: true, voice: false, reducedMotion: reducedMotion ? 'on' : 'auto',
   }).replace(/</g, '\\u003c');
   const title = scene.kind === 'funeral' ? 'Build Funeral — RIP' : 'Build Funeral — it’s alive';
   return `<!DOCTYPE html>

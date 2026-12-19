@@ -3,7 +3,7 @@
 
 // src/cli/app.ts
 var import_node_child_process3 = require("node:child_process");
-var import_node_path5 = require("node:path");
+var import_node_path6 = require("node:path");
 
 // src/core/controller.ts
 var FuneralController = class {
@@ -292,9 +292,15 @@ var priestTheme = {
     ]
   }
 };
-var themes = { priest: priestTheme };
+var registry = /* @__PURE__ */ new Map([[priestTheme.id, priestTheme]]);
+function registerTheme(theme) {
+  registry.set(theme.id, theme);
+}
+function listThemes() {
+  return [...registry.values()];
+}
 function getTheme(id) {
-  return id && themes[id] || priestTheme;
+  return id && registry.get(id) || priestTheme;
 }
 
 // src/cli/hooks.ts
@@ -1061,6 +1067,7 @@ function stageHtml(scene, theme, reducedMotion) {
     type: "play",
     scene,
     theme: theme.id,
+    themeData: theme,
     mute: true,
     voice: false,
     reducedMotion: reducedMotion ? "on" : "auto"
@@ -1082,7 +1089,7 @@ function stageHtml(scene, theme, reducedMotion) {
   <div id="preview" class="preview" hidden>PREVIEW</div>
 </section>
 <script type="application/json" id="scene-data">${data}</script>
-<script>${scriptSafe('"use strict";\n(() => {\n  // src/core/scene.ts\n  var STAGE_W = 64;\n  var STAGE_H = 36;\n  var GROUND = 27;\n  var HOLE_X0 = 24;\n  var HOLE_X1 = 41;\n  var COFFIN_X = 25;\n  var COFFIN_TOP_UP = 20;\n  var COFFIN_TOP_DOWN = 28;\n  var OFFICIANT_X = 9;\n  var TOMB_X = 45;\n  function timeline(kind, theme) {\n    if (kind === "funeral") {\n      return {\n        durationMs: 4200,\n        cardAt: 3e3,\n        sounds: [{ at: 1400, sound: "bell" }],\n        captions: [{ from: 1400, to: 2700, text: theme.captions.bellCaption }]\n      };\n    }\n    return {\n      durationMs: 2200,\n      cardAt: 900,\n      sounds: [\n        { at: 700, sound: "pop" },\n        { at: 950, sound: "voice" }\n      ],\n      captions: [{ from: 700, to: 1400, text: theme.captions.popCaption }]\n    };\n  }\n  var STARS = [\n    [14, 2],\n    [21, 6],\n    [30, 3],\n    [38, 8],\n    [44, 2],\n    [49, 11],\n    [3, 12],\n    [26, 12],\n    [35, 15],\n    [61, 7],\n    [17, 17],\n    [8, 20]\n  ];\n  var lerp = (a, b, p) => a + (b - a) * p;\n  var progress = (t, from, to) => Math.min(1, Math.max(0, (t - from) / (to - from)));\n  var ease = (p) => p * p * (3 - 2 * p);\n  function composeFrame(theme, kind, tMs) {\n    const px = new Array(STAGE_W * STAGE_H);\n    const set = (x, y, k) => {\n      if (x >= 0 && y >= 0 && x < STAGE_W && y < STAGE_H && k !== ".") px[y * STAGE_W + x] = k;\n    };\n    const blit = (s, x0, y0, maxY = STAGE_H) => {\n      for (let y = 0; y < s.length; y++) {\n        if (y0 + y >= maxY) break;\n        const row = s[y];\n        for (let x = 0; x < row.length; x++) set(Math.round(x0) + x, Math.round(y0) + y, row[x]);\n      }\n    };\n    const sp = theme.sprites;\n    const t = Math.max(0, tMs);\n    const flash = kind === "resurrection" && t >= 700 && t < 820;\n    const dawn = kind === "resurrection" && t >= 820;\n    const bands = dawn ? theme.skyDawn : theme.skyNight;\n    for (let y = 0; y < GROUND; y++) {\n      const band = bands[Math.min(bands.length - 1, Math.floor(y / GROUND * bands.length))];\n      for (let x = 0; x < STAGE_W; x++) px[y * STAGE_W + x] = flash ? "L" : band;\n    }\n    if (!dawn && !flash) {\n      for (const [x, y] of STARS) {\n        const twinkle = Math.floor(t / 400 + x) % 5 !== 0;\n        if (twinkle) set(x, y, "*");\n      }\n      blit(sp.moon, 4, 3);\n    }\n    for (let y = GROUND; y < STAGE_H; y++) {\n      for (let x = 0; x < STAGE_W; x++) {\n        let k = y === GROUND ? "g" : y === GROUND + 1 ? "G" : (x * 7 + y * 3) % 5 === 0 ? "D" : "d";\n        if (x >= HOLE_X0 && x <= HOLE_X1 && y < STAGE_H - 1) k = x === HOLE_X0 || x === HOLE_X1 ? "D" : "h";\n        px[y * STAGE_W + x] = k;\n      }\n    }\n    for (let i = 0; i < 6; i++) {\n      for (let y = GROUND - Math.min(i, 5 - i) - 1; y < GROUND; y++) set(17 + i, y, i % 2 ? "d" : "D");\n    }\n    for (let y = 2; y < GROUND; y++) set(60, y, "W");\n    for (let x = 51; x <= 60; x++) set(x, 2, "W");\n    const tolling = kind === "funeral" && t >= 1400 && t < 2300 && Math.floor((t - 1400) / 130) % 2 === 0;\n    blit(tolling ? sp.bellSwing : sp.bell, 52, 3);\n    if (kind === "funeral") {\n      const p = ease(progress(t, 2700, 3300));\n      if (p > 0) blit(sp.tombstone, TOMB_X, lerp(GROUND, GROUND - sp.tombstone.length, p), GROUND);\n    } else {\n      blit(sp.tombstone, TOMB_X, GROUND - sp.tombstone.length);\n    }\n    const lidH = sp.coffinLid.length;\n    if (kind === "funeral") {\n      const top = lerp(COFFIN_TOP_UP, COFFIN_TOP_DOWN, ease(progress(t, 1700, 2900)));\n      blit(sp.coffinLid, COFFIN_X, top);\n      blit(sp.coffinBody, COFFIN_X, top + lidH);\n    } else {\n      const shaking = t < 700;\n      const dx = shaking ? (Math.floor(t / 50) % 2 ? 1 : -1) * (t > 150 ? 1 : 0) : 0;\n      const dy = shaking && t > 400 ? -(Math.floor(t / 70) % 2) : 0;\n      if (t >= 700 && t < 1300) {\n        const len = Math.round(lerp(2, 9, progress(t, 700, 1e3)));\n        const cx = COFFIN_X + 8;\n        const cy = COFFIN_TOP_DOWN + lidH;\n        for (let i = 1; i <= len; i++) {\n          set(cx, cy - i, "L");\n          set(cx - i, cy - i, "L");\n          set(cx + i, cy - i, "L");\n          set(cx - i * 2, cy - i, "L");\n          set(cx + i * 2, cy - i, "L");\n        }\n      }\n      if (t >= 750) {\n        const ry = lerp(COFFIN_TOP_DOWN + lidH, COFFIN_TOP_DOWN - 3, ease(progress(t, 750, 1e3)));\n        const wave = t > 1e3 && Math.floor(t / 180) % 2 === 0 ? 1 : 0;\n        blit(sp.riser, COFFIN_X + 6 + wave, ry);\n      }\n      blit(sp.coffinBody, COFFIN_X + dx, COFFIN_TOP_DOWN + lidH + dy);\n      if (t < 700) {\n        blit(sp.coffinLid, COFFIN_X + dx, COFFIN_TOP_DOWN + dy * 2);\n      } else {\n        const p = progress(t, 700, 1250);\n        const arc = Math.sin(p * Math.PI) * 6;\n        blit(sp.coffinLid, COFFIN_X + p * 46, COFFIN_TOP_DOWN - p * 40 - arc);\n      }\n    }\n    const feetTop = GROUND - sp.officiantStand.length;\n    if (kind === "funeral") {\n      const walking = t < 1300;\n      const x = walking ? lerp(-11, OFFICIANT_X, progress(t, 0, 1300)) : OFFICIANT_X;\n      const bob = walking && Math.floor(t / 160) % 2 === 0;\n      const s = walking ? bob ? sp.officiantWalkA : sp.officiantWalkB : sp.officiantStand;\n      blit(s, x, feetTop + (walking && bob ? -1 : 0));\n    } else {\n      const startled = t >= 700 && t < 950;\n      const talking = t >= 950;\n      blit(talking ? sp.officiantTalk : sp.officiantStand, OFFICIANT_X + (startled ? -2 : 0), feetTop - (startled ? 2 : 0));\n    }\n    return { width: STAGE_W, height: STAGE_H, pixels: px };\n  }\n  function hexToRgb(hex) {\n    const n = parseInt(hex.slice(1), 16);\n    return [n >> 16 & 255, n >> 8 & 255, n & 255];\n  }\n\n  // src/core/controller.ts\n  function failureLine(failures) {\n    return `${failures} consecutive failure${failures === 1 ? "" : "s"}`;\n  }\n\n  // src/core/sound.ts\n  var BELL = {\n    base: 196,\n    // G3\n    seconds: 3.2,\n    partials: [\n      { ratio: 0.5, gain: 0.35, decay: 2.8 },\n      // hum\n      { ratio: 1, gain: 0.6, decay: 2.2 },\n      // prime\n      { ratio: 1.19, gain: 0.35, decay: 1.6 },\n      // minor third: the "sad" one\n      { ratio: 1.5, gain: 0.25, decay: 1.3 },\n      { ratio: 2, gain: 0.3, decay: 1 },\n      { ratio: 2.74, gain: 0.15, decay: 0.6 },\n      { ratio: 3.76, gain: 0.08, decay: 0.35 }\n    ]\n  };\n  var POP = { seconds: 0.5, from: 220, to: 880 };\n\n  // src/core/themes/priest.ts\n  var priestTheme = {\n    id: "priest",\n    name: "The Priest",\n    free: true,\n    palette: {\n      // sky\n      "1": "#07060f",\n      "2": "#0d0b1d",\n      "3": "#15122c",\n      "4": "#1d1a3d",\n      "5": "#2b4d8f",\n      "6": "#4f78b8",\n      "7": "#e98a5d",\n      "8": "#f6c177",\n      "*": "#cfd3ff",\n      // star\n      m: "#f3efd2",\n      // moon\n      n: "#c9c3a0",\n      // moon shade\n      // ground\n      g: "#2f6b3a",\n      G: "#1f4a28",\n      d: "#5a3a22",\n      D: "#3b2414",\n      h: "#0a0604",\n      // coffin\n      w: "#9a6331",\n      W: "#5e3a1a",\n      c: "#e8c547",\n      // officiant\n      b: "#1b1b26",\n      B: "#3a3a55",\n      s: "#f1c27d",\n      S: "#c98f55",\n      e: "#111111",\n      C: "#f5f5f5",\n      p: "#a8323a",\n      y: "#e8c547",\n      Y: "#a88a22",\n      // stone\n      r: "#8a8f99",\n      R: "#5c616b",\n      // risen\n      z: "#9bd37a",\n      Z: "#5f9a48",\n      L: "#fff6c2"\n    },\n    skyNight: ["1", "1", "2", "2", "3", "3", "4"],\n    skyDawn: ["5", "5", "6", "6", "7", "8", "8"],\n    sprites: {\n      officiantWalkA: [\n        "...bbbb...",\n        "..bbbbbb..",\n        "..ssssss..",\n        "..sesses..",\n        "..ssssss..",\n        "...SssS...",\n        "..bbCCbb..",\n        ".bbbbbbbb.",\n        ".bBbbbbbb.",\n        ".bBbbbbppy",\n        ".sBbbbbpps",\n        "..Bbbbbb..",\n        "..Bbbbbb..",\n        "..bbbbbb..",\n        "..bb..bb..",\n        ".bb....bb."\n      ],\n      officiantWalkB: [\n        "...bbbb...",\n        "..bbbbbb..",\n        "..ssssss..",\n        "..sesses..",\n        "..ssssss..",\n        "...SssS...",\n        "..bbCCbb..",\n        ".bbbbbbbb.",\n        ".bBbbbbbb.",\n        ".bBbbbbppy",\n        ".sBbbbbpps",\n        "..Bbbbbb..",\n        "..Bbbbbb..",\n        "..bbbbbb..",\n        "...bbbb...",\n        "...bbbb..."\n      ],\n      officiantStand: [\n        "...bbbb...",\n        "..bbbbbb..",\n        "..ssssss..",\n        "..sSssSs..",\n        "..ssssss..",\n        "...SssS...",\n        "..bbCCbb..",\n        ".bbbbbbbb.",\n        ".bBbbbbbb.",\n        ".bBbbppyb.",\n        ".sBbbppss.",\n        "..Bbbbbb..",\n        "..Bbbbbb..",\n        "..bbbbbb..",\n        "..bbbbbb..",\n        "..bb..bb.."\n      ],\n      officiantTalk: [\n        "...bbbb...",\n        "..bbbbbb..",\n        "..ssssss..",\n        "..eseese..",\n        "..ssssss..",\n        "...seeS...",\n        "..bbCCbb..",\n        "s.bbbbbb.s",\n        "sbbbbbbbbs",\n        ".bBbbbbbb.",\n        "..Bbbbbb..",\n        "..Bbbbbb..",\n        "..Bbbbbb..",\n        "..bbbbbb..",\n        "..bbbbbb..",\n        "..bb..bb.."\n      ],\n      coffinBody: [\n        "WwwwwwwwwwwwwwwW",\n        "WwwwwwwcwwwwwwwW",\n        "WwwwwwcccwwwwwwW",\n        "WwwwwwwcwwwwwwwW",\n        ".WWWWWWWWWWWWWW."\n      ],\n      coffinLid: [".WWWWWWWWWWWWWW.", "WwwwwwwwwwwwwwwW"],\n      riser: ["z.z.z", "zzzzz", ".zzz.", ".zZz.", ".zZz."],\n      bell: ["...Y...", "..yyy..", ".yyyyy.", ".yyyyy.", ".yyyyy.", "yyyyyyy", "...D..."],\n      bellSwing: ["....Y..", "...yyy.", "..yyyyy", "..yyyyy", ".yyyyy.", "yyyyyy.", "..D...."],\n      tombstone: [\n        "..rrrr..",\n        ".rrrrrr.",\n        "rrrRRrrR",\n        "rrRRRRrR",\n        "rrrRRrrR",\n        "rrrRRrrR",\n        "rrrrrrrR",\n        "rrrrrrrR",\n        "RRRRRRRR"\n      ],\n      moon: [".mmm.", "mmmmn", "mmmnn", "mmmmn", ".mmm."]\n    },\n    captions: {\n      funeralTitle: "RIP",\n      resurrectionLine: "Oh shit, it\\u2019s alive.",\n      bellCaption: "[ bell tolls ]",\n      popCaption: "[ coffin lid pops ]",\n      fictionalLastWords: [\n        "works on my machine",\n        "it was just a semicolon",\n        "tell CI I loved it",\n        "just one more dependency",\n        "I was this close to green"\n      ]\n    }\n  };\n  var themes = { priest: priestTheme };\n  function getTheme(id) {\n    return id && themes[id] || priestTheme;\n  }\n\n  // src/webview/main.ts\n  var host = typeof acquireVsCodeApi === "function" ? acquireVsCodeApi() : void 0;\n  var $ = (id) => document.getElementById(id);\n  var canvas = $("stage");\n  canvas.width = STAGE_W;\n  canvas.height = STAGE_H;\n  var ctx = canvas.getContext("2d");\n  var image = ctx.createImageData(STAGE_W, STAGE_H);\n  var card = $("card");\n  var caption = $("caption");\n  var runId = 0;\n  var audio;\n  function draw(theme, kind, t, rgb) {\n    const frame = composeFrame(theme, kind, t);\n    for (let i = 0; i < frame.pixels.length; i++) {\n      const c = rgb.get(frame.pixels[i]) ?? [255, 0, 255];\n      image.data[i * 4] = c[0];\n      image.data[i * 4 + 1] = c[1];\n      image.data[i * 4 + 2] = c[2];\n      image.data[i * 4 + 3] = 255;\n    }\n    ctx.putImageData(image, 0, 0);\n  }\n  function fillCard(scene, theme) {\n    const funeral = scene.kind === "funeral";\n    card.className = `card ${scene.kind}`;\n    $("title").textContent = funeral ? theme.captions.funeralTitle : "";\n    $("name").textContent = funeral ? scene.taskName : theme.captions.resurrectionLine;\n    $("line1").textContent = funeral ? failureLine(scene.failures) : `${scene.taskName} passed`;\n    $("line2").textContent = funeral ? scene.lastWords : "";\n    $("preview").hidden = !scene.preview;\n  }\n  function ensureAudio() {\n    try {\n      audio ?? (audio = new AudioContext());\n      if (audio.state === "suspended") void audio.resume();\n      return audio;\n    } catch {\n      return void 0;\n    }\n  }\n  function bell(ac) {\n    const now = ac.currentTime;\n    const master = ac.createGain();\n    master.gain.value = 0.18;\n    master.connect(ac.destination);\n    for (const p of BELL.partials) {\n      const osc = ac.createOscillator();\n      const g = ac.createGain();\n      osc.frequency.value = BELL.base * p.ratio;\n      g.gain.setValueAtTime(0, now);\n      g.gain.linearRampToValueAtTime(p.gain, now + 4e-3);\n      g.gain.setTargetAtTime(0, now + 4e-3, p.decay / 3);\n      osc.connect(g).connect(master);\n      osc.start(now);\n      osc.stop(now + BELL.seconds);\n    }\n  }\n  function pop(ac) {\n    const now = ac.currentTime;\n    const len = Math.floor(ac.sampleRate * 0.08);\n    const buf = ac.createBuffer(1, len, ac.sampleRate);\n    const d = buf.getChannelData(0);\n    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len / 5));\n    const noise = ac.createBufferSource();\n    noise.buffer = buf;\n    const ng = ac.createGain();\n    ng.gain.value = 0.5;\n    noise.connect(ng).connect(ac.destination);\n    noise.start(now);\n    const osc = ac.createOscillator();\n    const g = ac.createGain();\n    osc.frequency.setValueAtTime(POP.from, now);\n    osc.frequency.exponentialRampToValueAtTime(POP.to, now + 0.35);\n    g.gain.setValueAtTime(0.25, now);\n    g.gain.setTargetAtTime(0, now, 0.18 / 3);\n    osc.connect(g).connect(ac.destination);\n    osc.start(now);\n    osc.stop(now + POP.seconds);\n  }\n  function speak(text) {\n    try {\n      if (!("speechSynthesis" in window)) return;\n      const u = new SpeechSynthesisUtterance(text.replace(/[\u2019\u2018]/g, "\'"));\n      u.rate = 1.05;\n      speechSynthesis.speak(u);\n    } catch {\n    }\n  }\n  function play(msg) {\n    const id = ++runId;\n    const theme = getTheme(msg.theme);\n    const rgb = new Map(Object.entries(theme.palette).map(([k, hex]) => [k, hexToRgb(hex)]));\n    const tl = timeline(msg.scene.kind, theme);\n    const reduced = msg.reducedMotion === "on" || msg.reducedMotion === "auto" && matchMedia("(prefers-reduced-motion: reduce)").matches;\n    document.body.classList.toggle("reduced", reduced);\n    card.classList.remove("shown");\n    caption.textContent = "";\n    fillCard(msg.scene, theme);\n    const ac = msg.mute ? void 0 : ensureAudio();\n    const fire = (sound) => {\n      if (sound === "voice") {\n        if (msg.voice && !msg.mute) speak(theme.captions.resurrectionLine);\n      } else if (ac) {\n        if (sound === "bell") bell(ac);\n        else pop(ac);\n      }\n    };\n    host?.postMessage({ type: "played", kind: msg.scene.kind, audio: msg.mute ? "muted" : ac ? ac.state : "unavailable", reduced });\n    if (reduced) {\n      draw(theme, msg.scene.kind, tl.durationMs, rgb);\n      caption.textContent = tl.captions.map((c) => c.text).join("  ");\n      card.classList.add("shown");\n      tl.sounds.forEach((s) => fire(s.sound));\n      return;\n    }\n    const start = performance.now();\n    const pending = [...tl.sounds];\n    const tick = () => {\n      if (id !== runId) return;\n      const t = Math.min(performance.now() - start, tl.durationMs);\n      draw(theme, msg.scene.kind, t, rgb);\n      caption.textContent = tl.captions.find((c) => t >= c.from && t < c.to)?.text ?? "";\n      if (t >= tl.cardAt) card.classList.add("shown");\n      while (pending.length && pending[0].at <= t) fire(pending.shift().sound);\n      if (t < tl.durationMs) requestAnimationFrame(tick);\n    };\n    requestAnimationFrame(tick);\n  }\n  window.addEventListener("message", (e) => {\n    if (e.data?.type === "play") play(e.data);\n  });\n  $("dismiss").addEventListener("click", () => host ? host.postMessage({ type: "dismiss" }) : window.close());\n  window.addEventListener("keydown", (e) => {\n    if (e.key === "Escape") host ? host.postMessage({ type: "dismiss" }) : window.close();\n  });\n  var embedded = document.getElementById("scene-data");\n  if (embedded?.textContent) {\n    play(JSON.parse(embedded.textContent));\n  } else {\n    host?.postMessage({ type: "ready" });\n  }\n})();\n')}</script>
+<script>${scriptSafe('"use strict";\n(() => {\n  // src/core/scene.ts\n  var STAGE_W = 64;\n  var STAGE_H = 36;\n  var GROUND = 27;\n  var HOLE_X0 = 24;\n  var HOLE_X1 = 41;\n  var COFFIN_X = 25;\n  var COFFIN_TOP_UP = 20;\n  var COFFIN_TOP_DOWN = 28;\n  var OFFICIANT_X = 9;\n  var TOMB_X = 45;\n  function timeline(kind, theme) {\n    if (kind === "funeral") {\n      return {\n        durationMs: 4200,\n        cardAt: 3e3,\n        sounds: [{ at: 1400, sound: "bell" }],\n        captions: [{ from: 1400, to: 2700, text: theme.captions.bellCaption }]\n      };\n    }\n    return {\n      durationMs: 2200,\n      cardAt: 900,\n      sounds: [\n        { at: 700, sound: "pop" },\n        { at: 950, sound: "voice" }\n      ],\n      captions: [{ from: 700, to: 1400, text: theme.captions.popCaption }]\n    };\n  }\n  var STARS = [\n    [14, 2],\n    [21, 6],\n    [30, 3],\n    [38, 8],\n    [44, 2],\n    [49, 11],\n    [3, 12],\n    [26, 12],\n    [35, 15],\n    [61, 7],\n    [17, 17],\n    [8, 20]\n  ];\n  var lerp = (a, b, p) => a + (b - a) * p;\n  var progress = (t, from, to) => Math.min(1, Math.max(0, (t - from) / (to - from)));\n  var ease = (p) => p * p * (3 - 2 * p);\n  function composeFrame(theme, kind, tMs) {\n    const px = new Array(STAGE_W * STAGE_H);\n    const set = (x, y, k) => {\n      if (x >= 0 && y >= 0 && x < STAGE_W && y < STAGE_H && k !== ".") px[y * STAGE_W + x] = k;\n    };\n    const blit = (s, x0, y0, maxY = STAGE_H) => {\n      for (let y = 0; y < s.length; y++) {\n        if (y0 + y >= maxY) break;\n        const row = s[y];\n        for (let x = 0; x < row.length; x++) set(Math.round(x0) + x, Math.round(y0) + y, row[x]);\n      }\n    };\n    const sp = theme.sprites;\n    const t = Math.max(0, tMs);\n    const flash = kind === "resurrection" && t >= 700 && t < 820;\n    const dawn = kind === "resurrection" && t >= 820;\n    const bands = dawn ? theme.skyDawn : theme.skyNight;\n    for (let y = 0; y < GROUND; y++) {\n      const band = bands[Math.min(bands.length - 1, Math.floor(y / GROUND * bands.length))];\n      for (let x = 0; x < STAGE_W; x++) px[y * STAGE_W + x] = flash ? "L" : band;\n    }\n    if (!dawn && !flash) {\n      for (const [x, y] of STARS) {\n        const twinkle = Math.floor(t / 400 + x) % 5 !== 0;\n        if (twinkle) set(x, y, "*");\n      }\n      blit(sp.moon, 4, 3);\n    }\n    for (let y = GROUND; y < STAGE_H; y++) {\n      for (let x = 0; x < STAGE_W; x++) {\n        let k = y === GROUND ? "g" : y === GROUND + 1 ? "G" : (x * 7 + y * 3) % 5 === 0 ? "D" : "d";\n        if (x >= HOLE_X0 && x <= HOLE_X1 && y < STAGE_H - 1) k = x === HOLE_X0 || x === HOLE_X1 ? "D" : "h";\n        px[y * STAGE_W + x] = k;\n      }\n    }\n    for (let i = 0; i < 6; i++) {\n      for (let y = GROUND - Math.min(i, 5 - i) - 1; y < GROUND; y++) set(17 + i, y, i % 2 ? "d" : "D");\n    }\n    for (let y = 2; y < GROUND; y++) set(60, y, "W");\n    for (let x = 51; x <= 60; x++) set(x, 2, "W");\n    const tolling = kind === "funeral" && t >= 1400 && t < 2300 && Math.floor((t - 1400) / 130) % 2 === 0;\n    blit(tolling ? sp.bellSwing : sp.bell, 52, 3);\n    if (kind === "funeral") {\n      const p = ease(progress(t, 2700, 3300));\n      if (p > 0) blit(sp.tombstone, TOMB_X, lerp(GROUND, GROUND - sp.tombstone.length, p), GROUND);\n    } else {\n      blit(sp.tombstone, TOMB_X, GROUND - sp.tombstone.length);\n    }\n    const lidH = sp.coffinLid.length;\n    if (kind === "funeral") {\n      const top = lerp(COFFIN_TOP_UP, COFFIN_TOP_DOWN, ease(progress(t, 1700, 2900)));\n      blit(sp.coffinLid, COFFIN_X, top);\n      blit(sp.coffinBody, COFFIN_X, top + lidH);\n    } else {\n      const shaking = t < 700;\n      const dx = shaking ? (Math.floor(t / 50) % 2 ? 1 : -1) * (t > 150 ? 1 : 0) : 0;\n      const dy = shaking && t > 400 ? -(Math.floor(t / 70) % 2) : 0;\n      if (t >= 700 && t < 1300) {\n        const len = Math.round(lerp(2, 9, progress(t, 700, 1e3)));\n        const cx = COFFIN_X + 8;\n        const cy = COFFIN_TOP_DOWN + lidH;\n        for (let i = 1; i <= len; i++) {\n          set(cx, cy - i, "L");\n          set(cx - i, cy - i, "L");\n          set(cx + i, cy - i, "L");\n          set(cx - i * 2, cy - i, "L");\n          set(cx + i * 2, cy - i, "L");\n        }\n      }\n      if (t >= 750) {\n        const ry = lerp(COFFIN_TOP_DOWN + lidH, COFFIN_TOP_DOWN - 3, ease(progress(t, 750, 1e3)));\n        const wave = t > 1e3 && Math.floor(t / 180) % 2 === 0 ? 1 : 0;\n        blit(sp.riser, COFFIN_X + 6 + wave, ry);\n      }\n      blit(sp.coffinBody, COFFIN_X + dx, COFFIN_TOP_DOWN + lidH + dy);\n      if (t < 700) {\n        blit(sp.coffinLid, COFFIN_X + dx, COFFIN_TOP_DOWN + dy * 2);\n      } else {\n        const p = progress(t, 700, 1250);\n        const arc = Math.sin(p * Math.PI) * 6;\n        blit(sp.coffinLid, COFFIN_X + p * 46, COFFIN_TOP_DOWN - p * 40 - arc);\n      }\n    }\n    const feetTop = GROUND - sp.officiantStand.length;\n    if (kind === "funeral") {\n      const walking = t < 1300;\n      const x = walking ? lerp(-11, OFFICIANT_X, progress(t, 0, 1300)) : OFFICIANT_X;\n      const bob = walking && Math.floor(t / 160) % 2 === 0;\n      const s = walking ? bob ? sp.officiantWalkA : sp.officiantWalkB : sp.officiantStand;\n      blit(s, x, feetTop + (walking && bob ? -1 : 0));\n    } else {\n      const startled = t >= 700 && t < 950;\n      const talking = t >= 950;\n      blit(talking ? sp.officiantTalk : sp.officiantStand, OFFICIANT_X + (startled ? -2 : 0), feetTop - (startled ? 2 : 0));\n    }\n    return { width: STAGE_W, height: STAGE_H, pixels: px };\n  }\n  function hexToRgb(hex) {\n    const n = parseInt(hex.slice(1), 16);\n    return [n >> 16 & 255, n >> 8 & 255, n & 255];\n  }\n\n  // src/core/controller.ts\n  function failureLine(failures) {\n    return `${failures} consecutive failure${failures === 1 ? "" : "s"}`;\n  }\n\n  // src/core/sound.ts\n  var BELL = {\n    base: 196,\n    // G3\n    seconds: 3.2,\n    partials: [\n      { ratio: 0.5, gain: 0.35, decay: 2.8 },\n      // hum\n      { ratio: 1, gain: 0.6, decay: 2.2 },\n      // prime\n      { ratio: 1.19, gain: 0.35, decay: 1.6 },\n      // minor third: the "sad" one\n      { ratio: 1.5, gain: 0.25, decay: 1.3 },\n      { ratio: 2, gain: 0.3, decay: 1 },\n      { ratio: 2.74, gain: 0.15, decay: 0.6 },\n      { ratio: 3.76, gain: 0.08, decay: 0.35 }\n    ]\n  };\n  var POP = { seconds: 0.5, from: 220, to: 880 };\n\n  // src/core/themes/priest.ts\n  var priestTheme = {\n    id: "priest",\n    name: "The Priest",\n    free: true,\n    palette: {\n      // sky\n      "1": "#07060f",\n      "2": "#0d0b1d",\n      "3": "#15122c",\n      "4": "#1d1a3d",\n      "5": "#2b4d8f",\n      "6": "#4f78b8",\n      "7": "#e98a5d",\n      "8": "#f6c177",\n      "*": "#cfd3ff",\n      // star\n      m: "#f3efd2",\n      // moon\n      n: "#c9c3a0",\n      // moon shade\n      // ground\n      g: "#2f6b3a",\n      G: "#1f4a28",\n      d: "#5a3a22",\n      D: "#3b2414",\n      h: "#0a0604",\n      // coffin\n      w: "#9a6331",\n      W: "#5e3a1a",\n      c: "#e8c547",\n      // officiant\n      b: "#1b1b26",\n      B: "#3a3a55",\n      s: "#f1c27d",\n      S: "#c98f55",\n      e: "#111111",\n      C: "#f5f5f5",\n      p: "#a8323a",\n      y: "#e8c547",\n      Y: "#a88a22",\n      // stone\n      r: "#8a8f99",\n      R: "#5c616b",\n      // risen\n      z: "#9bd37a",\n      Z: "#5f9a48",\n      L: "#fff6c2"\n    },\n    skyNight: ["1", "1", "2", "2", "3", "3", "4"],\n    skyDawn: ["5", "5", "6", "6", "7", "8", "8"],\n    sprites: {\n      officiantWalkA: [\n        "...bbbb...",\n        "..bbbbbb..",\n        "..ssssss..",\n        "..sesses..",\n        "..ssssss..",\n        "...SssS...",\n        "..bbCCbb..",\n        ".bbbbbbbb.",\n        ".bBbbbbbb.",\n        ".bBbbbbppy",\n        ".sBbbbbpps",\n        "..Bbbbbb..",\n        "..Bbbbbb..",\n        "..bbbbbb..",\n        "..bb..bb..",\n        ".bb....bb."\n      ],\n      officiantWalkB: [\n        "...bbbb...",\n        "..bbbbbb..",\n        "..ssssss..",\n        "..sesses..",\n        "..ssssss..",\n        "...SssS...",\n        "..bbCCbb..",\n        ".bbbbbbbb.",\n        ".bBbbbbbb.",\n        ".bBbbbbppy",\n        ".sBbbbbpps",\n        "..Bbbbbb..",\n        "..Bbbbbb..",\n        "..bbbbbb..",\n        "...bbbb...",\n        "...bbbb..."\n      ],\n      officiantStand: [\n        "...bbbb...",\n        "..bbbbbb..",\n        "..ssssss..",\n        "..sSssSs..",\n        "..ssssss..",\n        "...SssS...",\n        "..bbCCbb..",\n        ".bbbbbbbb.",\n        ".bBbbbbbb.",\n        ".bBbbppyb.",\n        ".sBbbppss.",\n        "..Bbbbbb..",\n        "..Bbbbbb..",\n        "..bbbbbb..",\n        "..bbbbbb..",\n        "..bb..bb.."\n      ],\n      officiantTalk: [\n        "...bbbb...",\n        "..bbbbbb..",\n        "..ssssss..",\n        "..eseese..",\n        "..ssssss..",\n        "...seeS...",\n        "..bbCCbb..",\n        "s.bbbbbb.s",\n        "sbbbbbbbbs",\n        ".bBbbbbbb.",\n        "..Bbbbbb..",\n        "..Bbbbbb..",\n        "..Bbbbbb..",\n        "..bbbbbb..",\n        "..bbbbbb..",\n        "..bb..bb.."\n      ],\n      coffinBody: [\n        "WwwwwwwwwwwwwwwW",\n        "WwwwwwwcwwwwwwwW",\n        "WwwwwwcccwwwwwwW",\n        "WwwwwwwcwwwwwwwW",\n        ".WWWWWWWWWWWWWW."\n      ],\n      coffinLid: [".WWWWWWWWWWWWWW.", "WwwwwwwwwwwwwwwW"],\n      riser: ["z.z.z", "zzzzz", ".zzz.", ".zZz.", ".zZz."],\n      bell: ["...Y...", "..yyy..", ".yyyyy.", ".yyyyy.", ".yyyyy.", "yyyyyyy", "...D..."],\n      bellSwing: ["....Y..", "...yyy.", "..yyyyy", "..yyyyy", ".yyyyy.", "yyyyyy.", "..D...."],\n      tombstone: [\n        "..rrrr..",\n        ".rrrrrr.",\n        "rrrRRrrR",\n        "rrRRRRrR",\n        "rrrRRrrR",\n        "rrrRRrrR",\n        "rrrrrrrR",\n        "rrrrrrrR",\n        "RRRRRRRR"\n      ],\n      moon: [".mmm.", "mmmmn", "mmmnn", "mmmmn", ".mmm."]\n    },\n    captions: {\n      funeralTitle: "RIP",\n      resurrectionLine: "Oh shit, it\\u2019s alive.",\n      bellCaption: "[ bell tolls ]",\n      popCaption: "[ coffin lid pops ]",\n      fictionalLastWords: [\n        "works on my machine",\n        "it was just a semicolon",\n        "tell CI I loved it",\n        "just one more dependency",\n        "I was this close to green"\n      ]\n    }\n  };\n  var registry = /* @__PURE__ */ new Map([[priestTheme.id, priestTheme]]);\n  function getTheme(id) {\n    return id && registry.get(id) || priestTheme;\n  }\n\n  // src/core/themes/validate.ts\n  var SPRITES = [\n    "officiantWalkA",\n    "officiantWalkB",\n    "officiantStand",\n    "officiantTalk",\n    "coffinBody",\n    "coffinLid",\n    "riser",\n    "bell",\n    "bellSwing",\n    "tombstone",\n    "moon"\n  ];\n  var HEX = /^#[0-9a-fA-F]{6}$/;\n  var ID = /^[a-z0-9][a-z0-9-]{0,40}$/;\n  function fail(msg) {\n    throw new Error(`invalid theme: ${msg}`);\n  }\n  var shortText = (v, what, max = 80) => typeof v === "string" && v.length > 0 && v.length <= max && !/[\\u0000-\\u001f]/.test(v) ? v : fail(what);\n  function validateTheme(raw) {\n    const t = raw;\n    if (!t || typeof t !== "object") fail("not an object");\n    const id = typeof t.id === "string" && ID.test(t.id) ? t.id : fail("id");\n    const palette = t.palette && typeof t.palette === "object" ? t.palette : fail("palette");\n    const keys = Object.keys(palette);\n    if (keys.length === 0 || keys.length > 64) fail("palette size");\n    for (const k of keys) if (k.length !== 1 || k === "." || !HEX.test(palette[k])) fail(`palette entry ${k}`);\n    const sky = (v, what) => {\n      if (!Array.isArray(v) || v.length < 1 || v.length > 27 || v.some((k) => !keys.includes(k))) fail(what);\n      return v;\n    };\n    const spritesIn = t.sprites ?? fail("sprites");\n    const sprites = {};\n    for (const name of SPRITES) {\n      const s = spritesIn[name];\n      if (!Array.isArray(s) || s.length < 1 || s.length > 24) fail(`sprite ${name}`);\n      for (const row of s) {\n        if (typeof row !== "string" || row.length < 1 || row.length > 24) fail(`sprite ${name} row`);\n        for (const ch of row) if (ch !== "." && !keys.includes(ch)) fail(`sprite ${name} uses unknown color ${ch}`);\n      }\n      sprites[name] = [...s];\n    }\n    const c = t.captions ?? fail("captions");\n    const fictional = Array.isArray(c.fictionalLastWords) && c.fictionalLastWords.length <= 50 ? c.fictionalLastWords.map((w) => shortText(w, "fictional last words")) : fail("fictionalLastWords");\n    return {\n      id,\n      name: shortText(t.name, "name", 60),\n      free: t.free === true,\n      palette: { ...palette },\n      skyNight: sky(t.skyNight, "skyNight"),\n      skyDawn: sky(t.skyDawn, "skyDawn"),\n      sprites,\n      captions: {\n        funeralTitle: shortText(c.funeralTitle, "funeralTitle", 12),\n        resurrectionLine: shortText(c.resurrectionLine, "resurrectionLine", 40),\n        bellCaption: shortText(c.bellCaption, "bellCaption", 40),\n        popCaption: shortText(c.popCaption, "popCaption", 40),\n        fictionalLastWords: fictional\n      }\n    };\n  }\n\n  // src/webview/main.ts\n  var host = typeof acquireVsCodeApi === "function" ? acquireVsCodeApi() : void 0;\n  var $ = (id) => document.getElementById(id);\n  var canvas = $("stage");\n  canvas.width = STAGE_W;\n  canvas.height = STAGE_H;\n  var ctx = canvas.getContext("2d");\n  var image = ctx.createImageData(STAGE_W, STAGE_H);\n  var card = $("card");\n  var caption = $("caption");\n  var runId = 0;\n  var audio;\n  function draw(theme, kind, t, rgb) {\n    const frame = composeFrame(theme, kind, t);\n    for (let i = 0; i < frame.pixels.length; i++) {\n      const c = rgb.get(frame.pixels[i]) ?? [255, 0, 255];\n      image.data[i * 4] = c[0];\n      image.data[i * 4 + 1] = c[1];\n      image.data[i * 4 + 2] = c[2];\n      image.data[i * 4 + 3] = 255;\n    }\n    ctx.putImageData(image, 0, 0);\n  }\n  function fillCard(scene, theme) {\n    const funeral = scene.kind === "funeral";\n    card.className = `card ${scene.kind}`;\n    $("title").textContent = funeral ? theme.captions.funeralTitle : "";\n    $("name").textContent = funeral ? scene.taskName : theme.captions.resurrectionLine;\n    $("line1").textContent = funeral ? failureLine(scene.failures) : `${scene.taskName} passed`;\n    $("line2").textContent = funeral ? scene.lastWords : "";\n    $("preview").hidden = !scene.preview;\n  }\n  function ensureAudio() {\n    try {\n      audio ?? (audio = new AudioContext());\n      if (audio.state === "suspended") void audio.resume();\n      return audio;\n    } catch {\n      return void 0;\n    }\n  }\n  function bell(ac) {\n    const now = ac.currentTime;\n    const master = ac.createGain();\n    master.gain.value = 0.18;\n    master.connect(ac.destination);\n    for (const p of BELL.partials) {\n      const osc = ac.createOscillator();\n      const g = ac.createGain();\n      osc.frequency.value = BELL.base * p.ratio;\n      g.gain.setValueAtTime(0, now);\n      g.gain.linearRampToValueAtTime(p.gain, now + 4e-3);\n      g.gain.setTargetAtTime(0, now + 4e-3, p.decay / 3);\n      osc.connect(g).connect(master);\n      osc.start(now);\n      osc.stop(now + BELL.seconds);\n    }\n  }\n  function pop(ac) {\n    const now = ac.currentTime;\n    const len = Math.floor(ac.sampleRate * 0.08);\n    const buf = ac.createBuffer(1, len, ac.sampleRate);\n    const d = buf.getChannelData(0);\n    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len / 5));\n    const noise = ac.createBufferSource();\n    noise.buffer = buf;\n    const ng = ac.createGain();\n    ng.gain.value = 0.5;\n    noise.connect(ng).connect(ac.destination);\n    noise.start(now);\n    const osc = ac.createOscillator();\n    const g = ac.createGain();\n    osc.frequency.setValueAtTime(POP.from, now);\n    osc.frequency.exponentialRampToValueAtTime(POP.to, now + 0.35);\n    g.gain.setValueAtTime(0.25, now);\n    g.gain.setTargetAtTime(0, now, 0.18 / 3);\n    osc.connect(g).connect(ac.destination);\n    osc.start(now);\n    osc.stop(now + POP.seconds);\n  }\n  function speak(text) {\n    try {\n      if (!("speechSynthesis" in window)) return;\n      const u = new SpeechSynthesisUtterance(text.replace(/[\u2019\u2018]/g, "\'"));\n      u.rate = 1.05;\n      speechSynthesis.speak(u);\n    } catch {\n    }\n  }\n  function play(msg) {\n    const id = ++runId;\n    let theme = getTheme(msg.theme);\n    if (msg.themeData) {\n      try {\n        theme = validateTheme(msg.themeData);\n      } catch {\n      }\n    }\n    const rgb = new Map(Object.entries(theme.palette).map(([k, hex]) => [k, hexToRgb(hex)]));\n    const tl = timeline(msg.scene.kind, theme);\n    const reduced = msg.reducedMotion === "on" || msg.reducedMotion === "auto" && matchMedia("(prefers-reduced-motion: reduce)").matches;\n    document.body.classList.toggle("reduced", reduced);\n    card.classList.remove("shown");\n    caption.textContent = "";\n    fillCard(msg.scene, theme);\n    const ac = msg.mute ? void 0 : ensureAudio();\n    const fire = (sound) => {\n      if (sound === "voice") {\n        if (msg.voice && !msg.mute) speak(theme.captions.resurrectionLine);\n      } else if (ac) {\n        if (sound === "bell") bell(ac);\n        else pop(ac);\n      }\n    };\n    host?.postMessage({ type: "played", kind: msg.scene.kind, audio: msg.mute ? "muted" : ac ? ac.state : "unavailable", reduced });\n    if (reduced) {\n      draw(theme, msg.scene.kind, tl.durationMs, rgb);\n      caption.textContent = tl.captions.map((c) => c.text).join("  ");\n      card.classList.add("shown");\n      tl.sounds.forEach((s) => fire(s.sound));\n      return;\n    }\n    const start = performance.now();\n    const pending = [...tl.sounds];\n    const tick = () => {\n      if (id !== runId) return;\n      const t = Math.min(performance.now() - start, tl.durationMs);\n      draw(theme, msg.scene.kind, t, rgb);\n      caption.textContent = tl.captions.find((c) => t >= c.from && t < c.to)?.text ?? "";\n      if (t >= tl.cardAt) card.classList.add("shown");\n      while (pending.length && pending[0].at <= t) fire(pending.shift().sound);\n      if (t < tl.durationMs) requestAnimationFrame(tick);\n    };\n    requestAnimationFrame(tick);\n  }\n  window.addEventListener("message", (e) => {\n    if (e.data?.type === "play") play(e.data);\n  });\n  $("dismiss").addEventListener("click", () => host ? host.postMessage({ type: "dismiss" }) : window.close());\n  window.addEventListener("keydown", (e) => {\n    if (e.key === "Escape") host ? host.postMessage({ type: "dismiss" }) : window.close();\n  });\n  var embedded = document.getElementById("scene-data");\n  if (embedded?.textContent) {\n    play(JSON.parse(embedded.textContent));\n  } else {\n    host?.postMessage({ type: "ready" });\n  }\n})();\n')}</script>
 </body></html>`;
 }
 var APP_BROWSERS = {
@@ -1126,6 +1133,129 @@ function showWindow(scene, theme, o) {
     }
   }
   return file;
+}
+
+// src/cli/pack.ts
+var import_node_crypto = require("node:crypto");
+var import_node_fs5 = require("node:fs");
+var import_node_path5 = require("node:path");
+
+// src/core/themes/validate.ts
+var SPRITES = [
+  "officiantWalkA",
+  "officiantWalkB",
+  "officiantStand",
+  "officiantTalk",
+  "coffinBody",
+  "coffinLid",
+  "riser",
+  "bell",
+  "bellSwing",
+  "tombstone",
+  "moon"
+];
+var HEX = /^#[0-9a-fA-F]{6}$/;
+var ID = /^[a-z0-9][a-z0-9-]{0,40}$/;
+function fail(msg) {
+  throw new Error(`invalid theme: ${msg}`);
+}
+var shortText = (v, what, max = 80) => typeof v === "string" && v.length > 0 && v.length <= max && !/[\u0000-\u001f]/.test(v) ? v : fail(what);
+function validateTheme(raw) {
+  const t = raw;
+  if (!t || typeof t !== "object") fail("not an object");
+  const id = typeof t.id === "string" && ID.test(t.id) ? t.id : fail("id");
+  const palette = t.palette && typeof t.palette === "object" ? t.palette : fail("palette");
+  const keys = Object.keys(palette);
+  if (keys.length === 0 || keys.length > 64) fail("palette size");
+  for (const k of keys) if (k.length !== 1 || k === "." || !HEX.test(palette[k])) fail(`palette entry ${k}`);
+  const sky = (v, what) => {
+    if (!Array.isArray(v) || v.length < 1 || v.length > 27 || v.some((k) => !keys.includes(k))) fail(what);
+    return v;
+  };
+  const spritesIn = t.sprites ?? fail("sprites");
+  const sprites = {};
+  for (const name of SPRITES) {
+    const s = spritesIn[name];
+    if (!Array.isArray(s) || s.length < 1 || s.length > 24) fail(`sprite ${name}`);
+    for (const row of s) {
+      if (typeof row !== "string" || row.length < 1 || row.length > 24) fail(`sprite ${name} row`);
+      for (const ch of row) if (ch !== "." && !keys.includes(ch)) fail(`sprite ${name} uses unknown color ${ch}`);
+    }
+    sprites[name] = [...s];
+  }
+  const c = t.captions ?? fail("captions");
+  const fictional = Array.isArray(c.fictionalLastWords) && c.fictionalLastWords.length <= 50 ? c.fictionalLastWords.map((w) => shortText(w, "fictional last words")) : fail("fictionalLastWords");
+  return {
+    id,
+    name: shortText(t.name, "name", 60),
+    free: t.free === true,
+    palette: { ...palette },
+    skyNight: sky(t.skyNight, "skyNight"),
+    skyDawn: sky(t.skyDawn, "skyDawn"),
+    sprites,
+    captions: {
+      funeralTitle: shortText(c.funeralTitle, "funeralTitle", 12),
+      resurrectionLine: shortText(c.resurrectionLine, "resurrectionLine", 40),
+      bellCaption: shortText(c.bellCaption, "bellCaption", 40),
+      popCaption: shortText(c.popCaption, "popCaption", 40),
+      fictionalLastWords: fictional
+    }
+  };
+}
+
+// src/cli/pack.ts
+var OFFICIAL_KEY = `-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEAaYhFkvGX4G2KkX7uANjNq8CfgvnQhGOkg+QoxkoRdyw=
+-----END PUBLIC KEY-----`;
+var FORMAT = "build-funeral-pack";
+function readPack(text, publicKeyPem = OFFICIAL_KEY) {
+  let file;
+  try {
+    file = JSON.parse(text);
+  } catch {
+    throw new Error("not a Build Funeral theme pack");
+  }
+  if (file?.format !== FORMAT || file.version !== 1 || typeof file.payload !== "string" || typeof file.signature !== "string") {
+    throw new Error("not a Build Funeral theme pack");
+  }
+  const ok = (0, import_node_crypto.verify)(null, Buffer.from(file.payload), (0, import_node_crypto.createPublicKey)(publicKeyPem), Buffer.from(file.signature, "base64"));
+  if (!ok) throw new Error("this pack is not an official Build Funeral pack (signature check failed)");
+  const p = JSON.parse(file.payload);
+  if (typeof p.id !== "string" || typeof p.name !== "string" || !Array.isArray(p.themes) || p.themes.length === 0) {
+    throw new Error("pack is empty or malformed");
+  }
+  return { id: p.id, name: p.name, version: String(p.version ?? "1"), themes: p.themes.map(validateTheme) };
+}
+function themesDir() {
+  return (0, import_node_path5.join)(paths().configFile, "..", "themes");
+}
+function installPack(file) {
+  const pack = readPack((0, import_node_fs5.readFileSync)(file, "utf8"));
+  (0, import_node_fs5.mkdirSync)(themesDir(), { recursive: true });
+  (0, import_node_fs5.copyFileSync)(file, (0, import_node_path5.join)(themesDir(), `${pack.id}.bfpack`));
+  pack.themes.forEach(registerTheme);
+  return pack;
+}
+function removePack(id) {
+  const f = (0, import_node_path5.join)(themesDir(), `${(0, import_node_path5.basename)(id)}.bfpack`);
+  if (!(0, import_node_fs5.existsSync)(f)) return false;
+  (0, import_node_fs5.rmSync)(f);
+  return true;
+}
+function loadInstalledPacks() {
+  const dir = themesDir();
+  if (!(0, import_node_fs5.existsSync)(dir)) return [];
+  const packs = [];
+  for (const f of (0, import_node_fs5.readdirSync)(dir)) {
+    if (!f.endsWith(".bfpack")) continue;
+    try {
+      const pack = readPack((0, import_node_fs5.readFileSync)((0, import_node_path5.join)(dir, f), "utf8"));
+      pack.themes.forEach(registerTheme);
+      packs.push(pack);
+    } catch {
+    }
+  }
+  return packs;
 }
 
 // src/core/font.ts
@@ -1393,11 +1523,11 @@ function drawLines(buf, W, top, lines, index) {
 }
 
 // src/cli/app.ts
-var import_node_fs5 = require("node:fs");
-var import_node_path6 = require("node:path");
 var import_node_fs6 = require("node:fs");
 var import_node_path7 = require("node:path");
-var VERSION = true ? "0.1.0" : "dev";
+var import_node_fs7 = require("node:fs");
+var import_node_path8 = require("node:path");
+var VERSION = true ? "0.2.0" : "dev";
 var HELP = `Build Funeral ${VERSION}: a tiny funeral when your build fails ${"3"} times in a row.
 
   funeral -- <command\u2026>        run a command and watch it (any editor, any terminal)
@@ -1408,6 +1538,8 @@ var HELP = `Build Funeral ${VERSION}: a tiny funeral when your build fails ${"3"
   funeral preview [funeral|resurrection] [--window]
   funeral gif [funeral|resurrection] [--name "npm test"] [-o out.gif]
                                export a shareable GIF (both scenes by default)
+  funeral theme                list themes (official packs show up here once added)
+  funeral theme add <file.bfpack> | use <id> | remove <pack-id>
   funeral watch <prefix>       watch commands starting with <prefix> (hook mode)
   funeral unwatch <prefix>
   funeral list                 watched prefixes and open streaks
@@ -1478,7 +1610,10 @@ function runWrapped(argv) {
 var SIGNALS = { SIGHUP: 1, SIGINT: 2, SIGQUIT: 3, SIGKILL: 9, SIGTERM: 15 };
 async function main(args) {
   const [cmd, ...rest] = args;
+  loadInstalledPacks();
   const cfg = loadConfig();
+  const themeFlag = rest.indexOf("--theme");
+  if (themeFlag >= 0 && rest[themeFlag + 1]) cfg.theme = rest[themeFlag + 1];
   const save = (patch, msg) => {
     saveConfig({ ...cfg, ...patch });
     console.log(msg);
@@ -1496,12 +1631,12 @@ async function main(args) {
       console.log(VERSION);
       return 0;
     case "init": {
-      const shell = rest[0] ?? (0, import_node_path5.basename)(process.env.SHELL ?? "zsh");
+      const shell = rest[0] ?? (0, import_node_path6.basename)(process.env.SHELL ?? "zsh");
       process.stdout.write(hookScript(shell, [process.execPath, process.argv[1]], paths().marker));
       return 0;
     }
     case "setup": {
-      const shell = (0, import_node_path5.basename)(process.env.SHELL ?? "zsh");
+      const shell = (0, import_node_path6.basename)(process.env.SHELL ?? "zsh");
       const rc = shell === "fish" ? "~/.config/fish/config.fish" : shell === "bash" ? "~/.bashrc" : "~/.zshrc";
       const line = shell === "fish" ? "funeral init fish | source" : `eval "$(funeral init ${shell})"`;
       console.log(`Add this line to ${rc}, then open a new terminal:
@@ -1534,13 +1669,13 @@ Watched prefixes: funeral list. Try it now: funeral preview`);
         return i >= 0 ? rest[i + 1] : void 0;
       };
       const name = flag("--name") ?? "npm run build";
-      const out = (0, import_node_path6.resolve)(flag("-o") ?? flag("--out") ?? "build-funeral.gif");
+      const out = (0, import_node_path7.resolve)(flag("-o") ?? flag("--out") ?? "build-funeral.gif");
       const theme = getTheme(cfg.theme);
       const c = new FuneralController(new StreakTracker(cfg.threshold), { show: () => {
       } }, () => true, { theme, lastWords: () => cfg.lastWords });
       const pick = (k) => ({ ...c.preview(k), taskName: name, preview: false });
       const kinds = rest.includes("funeral") ? ["funeral"] : rest.includes("resurrection") ? ["resurrection"] : ["funeral", "resurrection"];
-      (0, import_node_fs5.writeFileSync)(out, renderShareGif(theme, kinds.map(pick)));
+      (0, import_node_fs6.writeFileSync)(out, renderShareGif(theme, kinds.map(pick)));
       console.log(`Saved ${out}`);
       return 0;
     }
@@ -1549,8 +1684,8 @@ Watched prefixes: funeral list. Try it now: funeral preview`);
       try {
         const raw = await readStdin();
         if (rest.includes("--log") || process.env.BUILD_FUNERAL_LOG === "1") {
-          (0, import_node_fs6.mkdirSync)(paths().cacheDir, { recursive: true });
-          (0, import_node_fs6.appendFileSync)((0, import_node_path7.join)(paths().cacheDir, `agent-${agent}.log`), raw.trim() + "\n");
+          (0, import_node_fs7.mkdirSync)(paths().cacheDir, { recursive: true });
+          (0, import_node_fs7.appendFileSync)((0, import_node_path8.join)(paths().cacheDir, `agent-${agent}.log`), raw.trim() + "\n");
         }
         const ev = parseAgentPayload(agent, raw);
         const match = ev ? matchWatched(ev.command, cfg.watch) : void 0;
@@ -1582,6 +1717,44 @@ Try it: funeral preview --window`);
       const cue = rest[0] === "pop" ? "pop" : rest[0] === "voice" ? "voice" : "bell";
       await new Promise((r) => setTimeout(r, Math.max(0, Number(rest[1]) || 0)));
       playCue(cue, getTheme(cfg.theme), process.stderr);
+      return 0;
+    }
+    case "theme":
+    case "themes": {
+      const [sub, arg] = rest;
+      if (sub === "add" || sub === "install") {
+        if (!arg) {
+          console.error("usage: funeral theme add <file.bfpack>");
+          return 2;
+        }
+        try {
+          const pack = installPack(arg);
+          console.log(`Installed ${pack.name}: ${pack.themes.map((t) => t.id).join(", ")}
+Use one: funeral theme use ${pack.themes[0].id}`);
+          return 0;
+        } catch (e) {
+          console.error(`funeral: ${e.message}`);
+          return 1;
+        }
+      }
+      if (sub === "use") {
+        const t = listThemes().find((x) => x.id === arg);
+        if (!t) {
+          console.error(`No theme "${arg}". Installed: ${listThemes().map((x) => x.id).join(", ")}`);
+          return 1;
+        }
+        return save({ theme: t.id }, `Now using ${t.name}. Try: funeral preview`);
+      }
+      if (sub === "remove") {
+        if (!arg || !removePack(arg)) {
+          console.error(`No installed pack "${arg}".`);
+          return 1;
+        }
+        if (!listThemes().some((t) => t.id === cfg.theme)) saveConfig({ ...cfg, theme: "priest" });
+        console.log(`Removed ${arg}.`);
+        return 0;
+      }
+      for (const t of listThemes()) console.log(`${t.id === getTheme(cfg.theme).id ? "\u25CF" : "\u25CB"} ${t.id.padEnd(18)} ${t.name}`);
       return 0;
     }
     case "watch":

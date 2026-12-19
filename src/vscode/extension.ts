@@ -1,7 +1,8 @@
 import * as vscode from 'vscode';
 import { FuneralController, type LastWordsMode, type SceneRequest } from '../core/controller.ts';
 import { StreakTracker } from '../core/streaks.ts';
-import { getTheme } from '../core/themes/priest.ts';
+import { getTheme, listThemes } from '../core/themes/priest.ts';
+import { installPack, loadInstalledPacks } from '../cli/pack.ts';
 import { DEFAULT_WATCH, matchWatched } from '../cli/store.ts';
 import { FuneralPanel, type PlayReport } from './panel.ts';
 
@@ -38,6 +39,7 @@ export function activate(context: vscode.ExtensionContext): BuildFuneralApi {
   const getWatched = () => context.workspaceState.get<string[]>(WATCHED, []);
   const setWatched = (keys: string[]) => context.workspaceState.update(WATCHED, [...new Set(keys)]);
   const scenes: SceneRequest[] = [];
+  loadInstalledPacks();
 
   const panel = new FuneralPanel(context.extensionUri, () => ({
     theme: config().get<string>('theme', 'priest'),
@@ -122,6 +124,31 @@ export function activate(context: vscode.ExtensionContext): BuildFuneralApi {
       const next = !config().get<boolean>('mute', false);
       await config().update('mute', next, vscode.ConfigurationTarget.Global);
       vscode.window.setStatusBarMessage(next ? 'Build Funeral: muted (captions still show)' : 'Build Funeral: sound on', 3000);
+    }),
+
+    vscode.commands.registerCommand('buildFuneral.chooseTheme', async () => {
+      loadInstalledPacks();
+      const current = config().get<string>('theme', 'priest');
+      const items = listThemes().map((t) => ({ label: t.name, description: t.id === current ? 'current' : t.id, id: t.id }));
+      items.push({ label: '$(add) Install a theme pack…', description: '.bfpack file', id: '__install' });
+      const pick = await vscode.window.showQuickPick(items, { title: 'Build Funeral: choose a theme' });
+      if (!pick) return;
+      if (pick.id === '__install') return vscode.commands.executeCommand('buildFuneral.installThemePack');
+      await config().update('theme', pick.id, vscode.ConfigurationTarget.Global);
+      controller.preview('funeral');
+    }),
+
+    vscode.commands.registerCommand('buildFuneral.installThemePack', async () => {
+      const files = await vscode.window.showOpenDialog({ canSelectMany: false, filters: { 'Build Funeral theme pack': ['bfpack'] }, title: 'Install a Build Funeral theme pack' });
+      if (!files?.length) return;
+      try {
+        const pack = installPack(files[0].fsPath);
+        await config().update('theme', pack.themes[0].id, vscode.ConfigurationTarget.Global);
+        vscode.window.showInformationMessage(`Build Funeral: installed ${pack.name}. Now using ${pack.themes[0].name}.`);
+        controller.preview('funeral');
+      } catch (e) {
+        vscode.window.showErrorMessage(`Build Funeral: ${(e as Error).message}`);
+      }
     }),
 
     vscode.commands.registerCommand('buildFuneral.resetCounters', () => {

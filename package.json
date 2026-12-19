@@ -2,7 +2,7 @@
   "name": "build-funeral",
   "displayName": "Build Funeral",
   "description": "A tiny pixel-art funeral when your build, or your AI agent, fails 3 times in a row. Resurrection when it passes.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "build-funeral",
   "license": "MIT",
   "engines": {
@@ -43,6 +43,16 @@
       {
         "command": "buildFuneral.toggleMute",
         "title": "Toggle Mute",
+        "category": "Build Funeral"
+      },
+      {
+        "command": "buildFuneral.chooseTheme",
+        "title": "Choose Theme",
+        "category": "Build Funeral"
+      },
+      {
+        "command": "buildFuneral.installThemePack",
+        "title": "Install Theme Pack\u2026",
         "category": "Build Funeral"
       },
       {
@@ -91,11 +101,8 @@
         },
         "buildFuneral.theme": {
           "type": "string",
-          "enum": [
-            "priest"
-          ],
           "default": "priest",
-          "description": "Cutscene theme."
+          "description": "Cutscene theme id. Use \u201cBuild Funeral: Choose Theme\u201d to pick one; official packs add more."
         },
         "buildFuneral.watchTerminalCommands": {
           "type": "boolean",
@@ -118,7 +125,7 @@
     "test": "node --test test/*.test.ts",
     "test:vscode": "node scripts/run-vscode-test.mjs",
     "frames": "node scripts/render-frames.ts",
-    "package": "npm run build && vsce package --no-dependencies -o dist/build-funeral-0.1.0.vsix",
+    "package": "npm run build && vsce package --no-dependencies -o dist/build-funeral-0.2.0.vsix",
     "package:cli": "npm run build && cd cli && npm pack --pack-destination ../dist",
     "gif": "node scripts/render-gif.ts",
     "pretest": "node scripts/build.mjs",

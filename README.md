@@ -114,6 +114,27 @@ funeral gif --name "npm test"
 
 This saves `build-funeral.gif`, the full funeral and resurrection with your command on the tombstone card, ready for Slack, Discord or a PR comment.
 
+## Theme packs
+
+The priest is free, forever. More funerals come as **official theme packs**, which plug into every version: Claude Code, VS Code, Cursor and the terminal.
+
+<table><tr><td width="400"><img src="docs/reaper-pack.gif" alt="The Grim Reaper holds a funeral for npm run build" width="384"></td><td>
+
+**💀 Grim Reaper Pack: coming soon**
+
+- **The Grim Reaper:** red eyes, scythe, blood moon. *"Fine. Keep your build."*
+- **Neon Reaper:** full synthwave. *"Respawned. Lame."*
+- **Intern Reaper:** first day on the job, scythe too big. *"Uh oh. Don't tell my manager."*
+
+</td></tr></table>
+
+Install a pack you bought:
+
+- **Terminal or Claude Code:** `funeral theme add grim-reaper-pack.bfpack`, then `funeral theme use reaper`. In Claude Code you can also type `/build-funeral:theme`.
+- **VS Code or Cursor:** run **Build Funeral: Install Theme Pack…**, then **Build Funeral: Choose Theme**.
+
+Packs are digitally signed. Only official packs load, and installing one in the terminal also installs it for Claude Code and VS Code.
+
 ## How it decides
 
 - **Three failures in a row** (nonzero exit) of the same command or task in the same folder trigger **one** funeral. Failures 4, 5 and 6 don't replay it.
@@ -159,15 +180,15 @@ The VS Code extension, the Claude Code plugin, `funeral -- <cmd>`, `npm` script 
 Yes: `funeral threshold 1`, or set `buildFuneral.threshold` to 1.
 </details>
 
-<details><summary><b>I want a grim reaper / a viking / a cat.</b></summary>
+<details><summary><b>I want a viking funeral / a cat / my company mascot.</b></summary>
 
-Themes are plain data files. Grab the [theme idea template](https://github.com/AgaBabaF90/build-funeral/issues/new?template=theme_idea.yml), or draw one yourself: see [Adding a theme](CONTRIBUTING.md#adding-a-theme).
+Suggest it with the [theme idea template](https://github.com/AgaBabaF90/build-funeral/issues/new?template=theme_idea.yml). The most-requested ideas become the next official packs.
 </details>
 
 ## Contributing
 
-Bug reports, themes and agent integrations are welcome. Setup, architecture and testing are covered in **[CONTRIBUTING.md](CONTRIBUTING.md)**, and there's a demo workspace in [`demo/`](demo/README.md) that takes you from funeral to resurrection in 10 seconds.
+Bug reports, theme ideas and agent integrations are welcome. Setup, architecture and testing are covered in **[CONTRIBUTING.md](CONTRIBUTING.md)**, and there's a demo workspace in [`demo/`](demo/README.md) that takes you from funeral to resurrection in 10 seconds.
 
 ## License
 
-[MIT](LICENSE). All art and sounds are original: see [ASSETS.md](ASSETS.md).
+The code and the free priest theme are [MIT](LICENSE). Official theme packs are sold separately and aren't covered by the MIT license. All art and sounds are original: see [ASSETS.md](ASSETS.md).
