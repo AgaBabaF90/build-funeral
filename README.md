@@ -32,12 +32,14 @@ It's most useful when **an AI agent is doing the building**. If Claude Code, Cur
 No install needed, just Node 18+:
 
 ```bash
-npx github:AgaBabaF90/build-funeral preview
+npx --allow-git=all github:AgaBabaF90/build-funeral preview
 ```
 
 ```bash
-npx github:AgaBabaF90/build-funeral preview resurrection --window
+npx --allow-git=all github:AgaBabaF90/build-funeral preview resurrection --window
 ```
+
+<sub>npm 12+ blocks installs from GitHub unless you pass `--allow-git=all`. Older npm ignores the flag.</sub>
 
 ## Install
 
@@ -64,7 +66,7 @@ Run **Build Funeral: Choose Watched Tasks** to pick your build. Build and test c
 <tr><td><b>⌨️ Any terminal</b><br><sub>Neovim, JetBrains, Zed, Emacs, Warp…</sub></td><td>
 
 ```bash
-npm install -g github:AgaBabaF90/build-funeral
+npm install -g --allow-git=all github:AgaBabaF90/build-funeral
 ```
 
 ```bash
@@ -103,18 +105,6 @@ Each teammate then runs this once in the repo, after trusting the folder:
 ```bash
 claude plugin install build-funeral@build-funeral --scope project
 ```
-
-**npm scripts.** Wrap your build in `package.json`, so every terminal and every editor gets the funeral:
-
-```bash
-npm install -D github:AgaBabaF90/build-funeral
-```
-
-```json
-"scripts": { "build": "funeral -- vite build", "test": "funeral -- vitest run" }
-```
-
-Exit codes pass through unchanged, so CI behaves exactly as before.
 
 ## Share your funeral
 
