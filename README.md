@@ -8,6 +8,7 @@
 [![Release](https://img.shields.io/github/v/release/AgaBabaF90/build-funeral?color=e8c547)](https://github.com/AgaBabaF90/build-funeral/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Works offline](https://img.shields.io/badge/network-none-2f6b3a)
+[![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-support%20the%20priest-ff5e5b?logo=kofi&logoColor=white)](https://ko-fi.com/agababa)
 
 **Claude Code** · **VS Code** · **Cursor** · **Windsurf** · **any terminal** · **AI coding agents**
 
@@ -184,6 +185,10 @@ Yes: `funeral threshold 1`, or set `buildFuneral.threshold` to 1.
 
 Suggest it with the [theme idea template](https://github.com/AgaBabaF90/build-funeral/issues/new?template=theme_idea.yml). The most-requested ideas become the next official packs.
 </details>
+
+## Support
+
+Build Funeral is free. If it made you laugh or caught a stuck AI agent, you can [**buy the priest a coffee on Ko-fi ☕**](https://ko-fi.com/agababa). It keeps the funerals coming.
 
 ## Contributing
 

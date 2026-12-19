@@ -43,7 +43,8 @@ const HELP = `Build Funeral ${VERSION}: a tiny funeral when your build fails ${'
   funeral motion <on|off>      off = reduced motion (final frame only)
   funeral reset                clear streaks
 
-Exit codes pass through unchanged. Ctrl-C (130) and SIGTERM (143) don't count.`;
+Exit codes pass through unchanged. Ctrl-C (130) and SIGTERM (143) don't count.
+Enjoying it? Buy the priest a coffee: https://ko-fi.com/agababa`;
 
 /** Exit codes that mean "the user stopped it", not "the build failed". */
 const INTERRUPTED = new Set([130, 143]);

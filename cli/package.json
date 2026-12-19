@@ -29,5 +29,9 @@
     "type": "git",
     "url": "https://github.com/AgaBabaF90/build-funeral.git",
     "directory": "cli"
+  },
+  "funding": {
+    "type": "individual",
+    "url": "https://ko-fi.com/agababa"
   }
 }

@@ -1549,7 +1549,8 @@ var HELP = `Build Funeral ${VERSION}: a tiny funeral when your build fails ${"3"
   funeral motion <on|off>      off = reduced motion (final frame only)
   funeral reset                clear streaks
 
-Exit codes pass through unchanged. Ctrl-C (130) and SIGTERM (143) don't count.`;
+Exit codes pass through unchanged. Ctrl-C (130) and SIGTERM (143) don't count.
+Enjoying it? Buy the priest a coffee: https://ko-fi.com/agababa`;
 var INTERRUPTED = /* @__PURE__ */ new Set([130, 143]);
 var selfInvoke = () => [process.execPath, process.argv[1]];
 async function present(scene, cfg, display = "terminal") {
