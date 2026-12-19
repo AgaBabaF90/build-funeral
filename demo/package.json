@@ -1,0 +1,9 @@
+{
+  "name": "build-funeral-demo",
+  "private": true,
+  "scripts": {
+    "build": "node build.js",
+    "break": "node toggle.js fail",
+    "fix": "node toggle.js pass"
+  }
+}

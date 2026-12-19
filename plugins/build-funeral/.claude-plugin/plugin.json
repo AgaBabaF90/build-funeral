@@ -1,0 +1,7 @@
+{
+  "name": "build-funeral",
+  "version": "0.1.0",
+  "description": "When Claude fails the same build or test 3 times in a row, a pixel-art priest holds a funeral in a little window. When Claude fixes it: “Oh shit, it’s alive.”",
+  "license": "MIT",
+  "keywords": ["fun", "build", "tests", "notifications"]
+}

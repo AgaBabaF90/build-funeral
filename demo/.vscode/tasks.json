@@ -1,0 +1,11 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Demo Build", "type": "shell", "command": "node build.js", "group": "build", "problemMatcher": [],
+      "detail": "Fails or passes depending on build-mode.txt. Watch this one." },
+    { "label": "Always Fails", "type": "shell", "command": "node -e \"console.error('💥 exploded'); process.exit(1)\"", "problemMatcher": [] },
+    { "label": "Always Passes", "type": "shell", "command": "node -e \"console.log('✅ fine')\"", "problemMatcher": [] },
+    { "label": "Demo: Break the build", "type": "shell", "command": "node toggle.js fail", "problemMatcher": [] },
+    { "label": "Demo: Fix the build", "type": "shell", "command": "node toggle.js pass", "problemMatcher": [] }
+  ]
+}

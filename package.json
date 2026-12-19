@@ -1,0 +1,136 @@
+{
+  "name": "build-funeral",
+  "displayName": "Build Funeral",
+  "description": "A tiny pixel-art funeral when your build, or your AI agent, fails 3 times in a row. Resurrection when it passes.",
+  "version": "0.1.0",
+  "publisher": "build-funeral",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.93.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "build",
+    "tasks",
+    "fun",
+    "pixel art",
+    "funeral"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "buildFuneral.chooseTasks",
+        "title": "Choose Watched Tasks",
+        "category": "Build Funeral"
+      },
+      {
+        "command": "buildFuneral.previewFuneral",
+        "title": "Preview Funeral",
+        "category": "Build Funeral"
+      },
+      {
+        "command": "buildFuneral.previewResurrection",
+        "title": "Preview Resurrection",
+        "category": "Build Funeral"
+      },
+      {
+        "command": "buildFuneral.toggleMute",
+        "title": "Toggle Mute",
+        "category": "Build Funeral"
+      },
+      {
+        "command": "buildFuneral.resetCounters",
+        "title": "Reset Counters",
+        "category": "Build Funeral"
+      }
+    ],
+    "configuration": {
+      "title": "Build Funeral",
+      "properties": {
+        "buildFuneral.threshold": {
+          "type": "integer",
+          "default": 3,
+          "minimum": 1,
+          "description": "Consecutive failures before the funeral."
+        },
+        "buildFuneral.mute": {
+          "type": "boolean",
+          "default": false,
+          "description": "Silence the bell and other sounds. Captions always show."
+        },
+        "buildFuneral.voice": {
+          "type": "boolean",
+          "default": false,
+          "description": "Let the priest speak his line with your system's offline voice, where one is available."
+        },
+        "buildFuneral.reducedMotion": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "on",
+            "off"
+          ],
+          "default": "auto",
+          "description": "auto follows workbench.reduceMotion and the OS setting."
+        },
+        "buildFuneral.lastWords": {
+          "type": "string",
+          "enum": [
+            "exitCode",
+            "fictional"
+          ],
+          "default": "exitCode",
+          "description": "Show the real exit code, or an obviously fictional caption."
+        },
+        "buildFuneral.theme": {
+          "type": "string",
+          "enum": [
+            "priest"
+          ],
+          "default": "priest",
+          "description": "Cutscene theme."
+        },
+        "buildFuneral.watchTerminalCommands": {
+          "type": "boolean",
+          "default": true,
+          "description": "Also watch build/test commands typed (or run by AI agents) in the integrated terminal. Needs shell integration."
+        },
+        "buildFuneral.terminalCommands": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "markdownDescription": "Command prefixes watched in the terminal, e.g. `npm run build`. Leave unset for the built-in list."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "test:vscode": "node scripts/run-vscode-test.mjs",
+    "frames": "node scripts/render-frames.ts",
+    "package": "npm run build && vsce package --no-dependencies -o dist/build-funeral-0.1.0.vsix",
+    "package:cli": "npm run build && cd cli && npm pack --pack-destination ../dist"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/vscode": "^1.93.0",
+    "@vscode/test-electron": "^4.0.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  },
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AgaBabaF90/build-funeral"
+  }
+}

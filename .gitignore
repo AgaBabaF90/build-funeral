@@ -1,0 +1,9 @@
+node_modules/
+.preview/
+cli/dist/
+cli/README.md
+cli/LICENSE
+*.vsix
+*.tgz
+dist/
+.vscode-test/
